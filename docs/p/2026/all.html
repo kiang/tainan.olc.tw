@@ -3,10 +3,10 @@
 
 <head>
     <meta charset="utf-8">
-    <meta property="og:title" content="2026 全台選舉候選人地圖">
-    <meta property="og:description" content="透過地圖瀏覽 2026 年各項選舉候選人及選區資訊">
+    <meta property="og:title" content="2026 全台選舉地圖">
+    <meta property="og:description" content="透過地圖瀏覽 2026 年各項選舉候選人及開票結果">
     <meta property="og:type" content="website">
-    <title>2026 全台選舉候選人地圖</title>
+    <title>2026 全台選舉地圖</title>
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -262,6 +262,149 @@
             display: block;
         }
 
+        /* Result vote bar */
+        .cand-votes {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            margin-top: 4px;
+        }
+
+        .cand-votes .vote-bar-wrap {
+            flex: 1;
+            height: 16px;
+            background: #e8eef4;
+            border-radius: 8px;
+            overflow: hidden;
+            min-width: 0;
+        }
+
+        .cand-votes .vote-bar {
+            height: 100%;
+            border-radius: 8px;
+            transition: width 0.4s ease;
+        }
+
+        .cand-votes .vote-count {
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: #333;
+            white-space: nowrap;
+            min-width: 36px;
+            text-align: right;
+        }
+
+        .cand-votes .vote-pct {
+            font-size: 0.75rem;
+            color: #666;
+            white-space: nowrap;
+            min-width: 40px;
+        }
+
+        /* Result summary */
+        .result-summary {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            font-size: 0.78rem;
+            color: #555;
+            margin-top: 8px;
+            padding: 6px 0;
+            border-top: 1px dashed #dce4ec;
+        }
+
+        .result-summary span {
+            white-space: nowrap;
+        }
+
+        .result-summary .label {
+            color: #888;
+        }
+
+        /* Referendum result */
+        .ref-result {
+            padding: 10px;
+            border-radius: 8px;
+            background: #f8fafe;
+            border: 1px solid #e8eef4;
+        }
+
+        .ref-bar-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 6px;
+        }
+
+        .ref-bar-row .ref-label {
+            font-size: 0.85rem;
+            font-weight: 700;
+            min-width: 50px;
+        }
+
+        .ref-bar-row .ref-label.agree {
+            color: #27ae60;
+        }
+
+        .ref-bar-row .ref-label.disagree {
+            color: #c0392b;
+        }
+
+        .ref-bar-row .vote-bar-wrap {
+            flex: 1;
+            height: 20px;
+            background: #e8eef4;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .ref-bar-row .vote-bar {
+            height: 100%;
+            border-radius: 10px;
+        }
+
+        .ref-bar-row .vote-count {
+            font-size: 0.85rem;
+            font-weight: 700;
+            min-width: 50px;
+            text-align: right;
+        }
+
+        /* Tab switch */
+        .tab-bar {
+            display: flex;
+            gap: 0;
+            margin-bottom: 12px;
+            border-bottom: 2px solid #dce4ec;
+        }
+
+        .tab-bar button {
+            flex: 1;
+            padding: 8px 0;
+            border: none;
+            background: none;
+            font-size: 0.9rem;
+            font-weight: 700;
+            color: #888;
+            cursor: pointer;
+            border-bottom: 3px solid transparent;
+            margin-bottom: -2px;
+            font-family: inherit;
+        }
+
+        .tab-bar button.active {
+            color: #1a5276;
+            border-bottom-color: #2980b9;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
         /* Party color dots */
         .party-dot {
             display: inline-block;
@@ -331,8 +474,8 @@
 <body>
     <div class="app-header">
         <div>
-            <h1>2026 全台選舉候選人地圖</h1>
-            <div class="subtitle">點擊縣市 → 鄉鎮市區 → 村里，查看所有選舉候選人</div>
+            <h1>2026 全台選舉地圖</h1>
+            <div class="subtitle">點擊縣市 → 鄉鎮市區 → 村里，查看候選人及開票結果</div>
         </div>
         <a href="https://tainan.olc.tw" target="_blank" rel="noopener" style="margin-left:auto;color:#fff;font-size:0.8rem;opacity:0.85;text-decoration:none;white-space:nowrap;">江明宗</a>
     </div>
@@ -650,11 +793,166 @@
 
             function renderCandidates(data) {
                 const elections = data.elections || {};
-                if (Object.keys(elections).length === 0) {
-                    infoPanelBody.innerHTML = '<div style="text-align:center;padding:20px;color:#999;">尚無候選人資料</div>';
+                const results = data.results || {};
+                const hasResults = Object.keys(results).length > 0;
+                const hasElections = Object.keys(elections).length > 0;
+
+                if (!hasElections && !hasResults) {
+                    infoPanelBody.innerHTML = '<div style="text-align:center;padding:20px;color:#999;">尚無資料</div>';
                     return;
                 }
 
+                let html = '';
+
+                if (hasResults && hasElections) {
+                    html += '<div class="tab-bar">';
+                    html += '<button class="active" data-tab="results">開票結果</button>';
+                    html += '<button data-tab="candidates">候選人資料</button>';
+                    html += '</div>';
+                    html += '<div class="tab-content active" id="tab-results">';
+                    html += renderResultsTab(elections, results);
+                    html += '</div>';
+                    html += '<div class="tab-content" id="tab-candidates">';
+                    html += renderCandidatesTab(elections);
+                    html += '</div>';
+                } else if (hasResults) {
+                    html += renderResultsTab(elections, results);
+                } else {
+                    html += renderCandidatesTab(elections);
+                }
+
+                infoPanelBody.innerHTML = html;
+
+                // Bind tabs
+                infoPanelBody.querySelectorAll('.tab-bar button').forEach(btn => {
+                    btn.addEventListener('click', function () {
+                        infoPanelBody.querySelectorAll('.tab-bar button').forEach(b => b.classList.remove('active'));
+                        infoPanelBody.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+                        this.classList.add('active');
+                        document.getElementById('tab-' + this.dataset.tab).classList.add('active');
+                    });
+                });
+
+                // Bind detail toggles
+                infoPanelBody.querySelectorAll('.cand-detail-toggle').forEach(btn => {
+                    btn.addEventListener('click', function () {
+                        const detail = this.nextElementSibling;
+                        detail.classList.toggle('open');
+                        this.textContent = detail.classList.contains('open') ? '▲ 收合' : '▼ 經歷/政見';
+                    });
+                });
+            }
+
+            function renderResultsTab(elections, results) {
+                const allTypes = new Set([
+                    ...ELECTION_ORDER.filter(e => results[e]),
+                    ...Object.keys(results).filter(e => !ELECTION_ORDER.includes(e))
+                ]);
+
+                let html = '<div class="elections-grid">';
+                for (const etype of allTypes) {
+                    const rdata = results[etype];
+                    if (!rdata) continue;
+
+                    if (etype.startsWith('公投')) {
+                        html += renderReferendumResult(etype, rdata);
+                        continue;
+                    }
+
+                    const rdataList = Array.isArray(rdata) ? rdata : [rdata];
+                    const edata = elections[etype] || {};
+
+                    for (const rd of rdataList) {
+                        html += `<div class="election-section">`;
+                        html += `<h3>${esc(etype)}</h3>`;
+                        const dist = rd.district || edata.district || '';
+                        if (dist) html += `<div class="district-label">${esc(dist)}</div>`;
+
+                        const candidates = rd.candidates || [];
+                        const maxVotes = Math.max(...candidates.map(c => c.votes || 0), 1);
+                        const totalValid = rd.valid_votes || candidates.reduce((s, c) => s + (c.votes || 0), 0);
+                        const ecands = edata.candidates || [];
+                        const ecandMap = {};
+                        for (const ec of ecands) {
+                            ecandMap[ec.name] = ec;
+                        }
+
+                        for (const c of candidates) {
+                            const ec = ecandMap[c.name] || {};
+                            html += renderResultCard(c, ec, maxVotes, totalValid);
+                        }
+
+                        html += `<div class="result-summary">`;
+                        html += `<span><span class="label">有效票：</span>${numberFmt(rd.valid_votes)}</span>`;
+                        html += `<span><span class="label">無效票：</span>${numberFmt(rd.invalid_votes)}</span>`;
+                        html += `<span><span class="label">投票數：</span>${numberFmt(rd.total_votes)}</span>`;
+                        html += `</div>`;
+                        html += `</div>`;
+                    }
+                }
+                html += '</div>';
+                return html;
+            }
+
+            function renderResultCard(c, ec, maxVotes, totalValid) {
+                const pc = partyColor(c.party || ec.party);
+                const photoSrc = ec.photo
+                    ? `https://kiang.github.io/tainan.olc.tw/p/2026/${ec.photo}`
+                    : '';
+                const pct = totalValid > 0 ? ((c.votes / totalValid) * 100).toFixed(1) : '0.0';
+                const barW = maxVotes > 0 ? ((c.votes / maxVotes) * 100).toFixed(1) : '0';
+
+                let html = `<div class="cand-card">`;
+                if (photoSrc) {
+                    html += `<img class="cand-photo" src="${photoSrc}" alt="${esc(c.name)}" onerror="this.style.display='none'">`;
+                }
+                html += `<div class="cand-info">`;
+                html += `<div class="cand-name"><span class="party-dot" style="background:${pc}"></span>${esc(c.name)}</div>`;
+                html += `<div class="cand-party">${esc(c.party || ec.party || '')}</div>`;
+                html += `<div class="cand-votes">`;
+                html += `<div class="vote-bar-wrap"><div class="vote-bar" style="width:${barW}%;background:${pc}"></div></div>`;
+                html += `<span class="vote-count">${numberFmt(c.votes)}</span>`;
+                html += `<span class="vote-pct">${pct}%</span>`;
+                html += `</div>`;
+                html += `</div></div>`;
+                return html;
+            }
+
+            function renderReferendumResult(label, rdata) {
+                const total = (rdata.agree || 0) + (rdata.disagree || 0);
+                const maxV = Math.max(rdata.agree || 0, rdata.disagree || 0, 1);
+                const aPct = total > 0 ? ((rdata.agree / total) * 100).toFixed(1) : '0.0';
+                const dPct = total > 0 ? ((rdata.disagree / total) * 100).toFixed(1) : '0.0';
+
+                let html = `<div class="election-section">`;
+                html += `<h3>${esc(label)}</h3>`;
+                html += `<div class="ref-result">`;
+
+                html += `<div class="ref-bar-row">`;
+                html += `<span class="ref-label agree">同意</span>`;
+                html += `<div class="vote-bar-wrap"><div class="vote-bar" style="width:${(rdata.agree / maxV * 100).toFixed(1)}%;background:#27ae60"></div></div>`;
+                html += `<span class="vote-count">${numberFmt(rdata.agree)}</span>`;
+                html += `<span class="vote-pct">${aPct}%</span>`;
+                html += `</div>`;
+
+                html += `<div class="ref-bar-row">`;
+                html += `<span class="ref-label disagree">不同意</span>`;
+                html += `<div class="vote-bar-wrap"><div class="vote-bar" style="width:${(rdata.disagree / maxV * 100).toFixed(1)}%;background:#c0392b"></div></div>`;
+                html += `<span class="vote-count">${numberFmt(rdata.disagree)}</span>`;
+                html += `<span class="vote-pct">${dPct}%</span>`;
+                html += `</div>`;
+
+                html += `</div>`;
+                html += `<div class="result-summary">`;
+                html += `<span><span class="label">有效票：</span>${numberFmt(rdata.valid_votes)}</span>`;
+                html += `<span><span class="label">無效票：</span>${numberFmt(rdata.invalid_votes)}</span>`;
+                html += `<span><span class="label">投票數：</span>${numberFmt(rdata.total_votes)}</span>`;
+                html += `</div>`;
+                html += `</div>`;
+                return html;
+            }
+
+            function renderCandidatesTab(elections) {
                 const sorted = ELECTION_ORDER
                     .filter(e => elections[e])
                     .concat(Object.keys(elections).filter(e => !ELECTION_ORDER.includes(e)));
@@ -666,24 +964,13 @@
                     html += `<div class="election-section">`;
                     html += `<h3>${etype}</h3>`;
                     html += `<div class="district-label">${edata.district || ''}${edata.zone ? ' (' + edata.zone + ')' : ''}</div>`;
-
                     for (const c of edata.candidates) {
                         html += renderCandidateCard(c);
                     }
                     html += `</div>`;
                 }
-
                 html += '</div>';
-                infoPanelBody.innerHTML = html;
-
-                // Bind detail toggles
-                infoPanelBody.querySelectorAll('.cand-detail-toggle').forEach(btn => {
-                    btn.addEventListener('click', function () {
-                        const detail = this.nextElementSibling;
-                        detail.classList.toggle('open');
-                        this.textContent = detail.classList.contains('open') ? '▲ 收合' : '▼ 經歷/政見';
-                    });
-                });
+                return html;
             }
 
             function renderCandidateCard(c) {
@@ -724,6 +1011,11 @@
 
                 html += `</div></div>`;
                 return html;
+            }
+
+            function numberFmt(n) {
+                if (n == null) return '0';
+                return Number(n).toLocaleString('zh-TW');
             }
 
             function esc(str) {
