@@ -357,10 +357,10 @@ onUnmounted(() => {
           <!-- Tab switcher -->
           <div class="hero-tabs">
             <button :class="['hero-tab', { active: activeTab === 'intro' }]" @click="activeTab = 'intro'">關於 2號 江明宗</button>
-            <RouterLink :to="{ name: 'Donate' }" class="hero-tab" style="text-decoration: none;">
+            <!-- <RouterLink :to="{ name: 'Donate' }" class="hero-tab" style="text-decoration: none;">
               政治獻金
               <span class="tab-badge">NEW</span>
-            </RouterLink>
+            </RouterLink> -->
           </div>
 
           <!-- Tab: Intro -->

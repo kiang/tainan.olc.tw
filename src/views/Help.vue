@@ -32,10 +32,10 @@ function buildFormUrl(prefill) {
 
         <!-- Quick action cards -->
         <div class="quick-actions">
-          <RouterLink :to="{ name: 'Donate' }" class="action-card action-donate">
+          <!-- <RouterLink :to="{ name: 'Donate' }" class="action-card action-donate">
             <span class="action-emoji">&#10084;&#65039;</span>
             <span class="action-label">捐款支持</span>
-          </RouterLink>
+          </RouterLink> -->
           <a :href="buildFormUrl('我想提供免費廣告空間\n地址：\n可提供的位置描述（牆面/圍籬/空地）：\n聯絡電話：')" target="_blank" rel="noopener" class="action-card action-space">
             <span class="action-emoji">&#128204;</span>
             <span class="action-label">提供空間</span>
@@ -57,7 +57,7 @@ function buildFormUrl(prefill) {
           </p>
         </div>
 
-        <!-- Donate -->
+        <!-- Donate - hidden after election
         <div class="help-item">
           <div class="help-item-header">
             <span class="item-number">01</span>
@@ -67,7 +67,7 @@ function buildFormUrl(prefill) {
             選舉需要印製文宣、租借場地、製作看板，這些都需要經費。小額捐款是最直接的支持方式，每一塊錢都代表你對理念的認同。依據《政治獻金法》規定，個人每年對同一擬參選人捐贈總額不得超過10萬元，我們會開立正式收據，捐款可列舉為綜合所得稅扣除額。
           </p>
           <RouterLink :to="{ name: 'Donate' }" class="help-btn">前往捐款頁面</RouterLink>
-        </div>
+        </div> -->
 
         <!-- Ad Space -->
         <div class="help-item">

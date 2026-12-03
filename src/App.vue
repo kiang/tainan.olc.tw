@@ -120,7 +120,7 @@ onUnmounted(() => {
                   >幫助明宗</RouterLink
                 >
               </li>
-              <li class="nav-item">
+              <!-- <li class="nav-item">
                 <RouterLink
                   class="nav-link"
                   :to="{
@@ -128,7 +128,7 @@ onUnmounted(() => {
                   }"
                   >政治獻金</RouterLink
                 >
-              </li>
+              </li> -->
               <li class="nav-item">
                 <RouterLink
                   class="nav-link"
@@ -241,7 +241,7 @@ onUnmounted(() => {
               >幫助明宗</RouterLink
             >
           </li>
-          <li class="nav-item">
+          <!-- <li class="nav-item">
             <RouterLink
               class="nav-link"
               :to="{
@@ -249,7 +249,7 @@ onUnmounted(() => {
               }"
               >政治獻金</RouterLink
             >
-          </li>
+          </li> -->
           <li class="nav-item">
             <RouterLink
               class="nav-link"
@@ -324,13 +324,13 @@ onUnmounted(() => {
           </svg>
         </a>
       </div>
-      <RouterLink :to="{ name: 'Donate' }" class="footer-donate-link">
+      <!-- <RouterLink :to="{ name: 'Donate' }" class="footer-donate-link">
         <div class="footer-donate">
           <p class="footer-donate-title">支持江明宗 — 政治獻金專戶</p>
           <p class="footer-donate-detail">郵政劃撥 <strong>31658725</strong></p>
           <p class="footer-donate-detail">了解詳細劃撥步驟與收據寄送事宜 <i class="bi bi-arrow-right"></i></p>
         </div>
-      </RouterLink>
+      </RouterLink> -->
       <p class="footer-copyright">© 2026 北中西區台南議員候選人 江明宗. All rights reserved.</p>
     </div>
   </footer>

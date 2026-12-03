@@ -33,15 +33,15 @@ const router = createRouter({
         description: "捐款、提供廣告空間、舉辦客廳會、加入志工，用各種方式支持江明宗的選舉。",
       },
     },
-    {
-      path: "/Donate",
-      name: "Donate",
-      component: () => import("@/views/Donate.vue"),
-      meta: {
-        title: `政治獻金 | ${baseTitle}`,
-        description: "江明宗政治獻金劃撥程序說明，簡單 4 步驟輕鬆完成。",
-      },
-    },
+    // {
+    //   path: "/Donate",
+    //   name: "Donate",
+    //   component: () => import("@/views/Donate.vue"),
+    //   meta: {
+    //     title: `政治獻金 | ${baseTitle}`,
+    //     description: "江明宗政治獻金劃撥程序說明，簡單 4 步驟輕鬆完成。",
+    //   },
+    // },
     {
       path: "/Politics",
       name: "Politics",
