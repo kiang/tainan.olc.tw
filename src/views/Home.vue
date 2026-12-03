@@ -440,6 +440,26 @@ onUnmounted(() => {
       </div>
     </section>
 
+    <!-- Election Result Announcement -->
+    <section class="announcement-section">
+      <div class="announcement-container">
+        <div class="announcement-card">
+          <h2 class="announcement-title">選舉結果聲明</h2>
+          <div class="announcement-body">
+            <p>各位北中西區的鄉親、朋友，大家晚安：</p>
+            <p>今天的選舉結果出來了，我沒有當選。我尊重選民的決定，也恭喜所有當選的議員。希望各位上任以後，能把大家交付的責任扛起來，好好替北中西區做事。</p>
+            <p>這段時間，我要謝謝每一位投給 2 號的 5042 位鄉親。每一票都是信任，也是對我的期待。我也要謝謝陪我站路口、發文宣、熬夜做圖、跑遍大街小巷的志工夥伴，還有一路支持我的家人。沒有你們，就沒有這場選戰。</p>
+            <p>選戰期間，常有人問我：城西掩埋場在安南區，學甲爐渣在學甲，烏山頭水庫在官田，這些都不在北中西區，為什麼要花力氣去追？我的答案一直沒變。我們喝的水來自烏山頭，我們呼吸的空氣、腳下的土地沒有行政區的界線。一個城市怎麼處理汙染、怎麼面對責任，最後都會落在每一位台南人身上，當然也包括北中西區的你我。</p>
+            <p>這些問題不會因為選舉結束就消失。我會用我最熟悉的方式，資料、程式和公開透明的平台，繼續追蹤，繼續監督。</p>
+            <p>我也要謝謝龍介兄一路並肩作戰。「翻轉大台南、讓市民贏一次」，這一次我們沒能做到，但這個目標還在，我們不會放棄。</p>
+            <p>選舉有輸贏，關心這座城市的心不會變。我還是那個寫程式、追資料、關心在地的江明宗。今天先好好休息，明天我們繼續一起努力。</p>
+            <p>謝謝大家。</p>
+            <p class="announcement-sign">北中西區台南議員候選人 2號 江明宗</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- Schedule Section -->
     <section v-if="scheduleEvents.length > 0" class="schedule-section">
       <div class="schedule-container">
@@ -884,6 +904,68 @@ onUnmounted(() => {
     &.line-link:hover {
       background: #06c755;
     }
+  }
+}
+
+// Announcement Section
+.announcement-section {
+  padding: 30px 20px 40px;
+  background: #f8f9fa;
+
+  @media (min-width: 768px) {
+    padding: 40px 40px 50px;
+  }
+}
+
+.announcement-container {
+  max-width: 800px;
+  margin: 0 auto;
+}
+
+.announcement-card {
+  background: white;
+  border-radius: 16px;
+  padding: 32px 24px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
+  border-left: 5px solid #28c8c8;
+
+  @media (min-width: 768px) {
+    padding: 40px;
+  }
+}
+
+.announcement-title {
+  font-size: 24px;
+  font-weight: 800;
+  color: #2c3e50;
+  margin: 0 0 24px;
+
+  @media (min-width: 768px) {
+    font-size: 28px;
+  }
+}
+
+.announcement-body {
+  p {
+    font-size: 16px;
+    line-height: 1.9;
+    color: #444;
+    margin: 0 0 16px;
+
+    &:last-child {
+      margin-bottom: 0;
+    }
+
+    @media (min-width: 768px) {
+      font-size: 17px;
+    }
+  }
+
+  .announcement-sign {
+    margin-top: 24px;
+    font-weight: 700;
+    color: #28c8c8;
+    font-size: 18px;
   }
 }
 
