@@ -320,20 +320,21 @@ watch([weekEvents, scheduleTypes], async () => {
 });
 
 onMounted(async () => {
-  try {
-    const [schedRes, typesRes] = await Promise.all([
-      fetch('/json/schedule.json'),
-      fetch('/json/schedule_types.json'),
-    ]);
-    if (schedRes.ok) {
-      scheduleEvents.value = await schedRes.json();
-    }
-    if (typesRes.ok) {
-      scheduleTypes.value = await typesRes.json();
-    }
-  } catch {
-    // silent fail
-  }
+  // Schedule fetch disabled after election - no new events
+  // try {
+  //   const [schedRes, typesRes] = await Promise.all([
+  //     fetch('/json/schedule.json'),
+  //     fetch('/json/schedule_types.json'),
+  //   ]);
+  //   if (schedRes.ok) {
+  //     scheduleEvents.value = await schedRes.json();
+  //   }
+  //   if (typesRes.ok) {
+  //     scheduleTypes.value = await typesRes.json();
+  //   }
+  // } catch {
+  //   // silent fail
+  // }
 });
 
 onUnmounted(() => {
