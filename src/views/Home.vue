@@ -374,6 +374,18 @@ onUnmounted(() => {
             <p class="candidate-district">北區・中西區</p>
             <p class="candidate-slogan">用科技找回台南 400 年榮景</p>
 
+            <!-- Book Download Banner -->
+            <div class="book-banner">
+              <a href="/book.pdf" target="_blank" rel="noopener" class="book-banner-link">
+                <span class="book-banner-icon">📖</span>
+                <span class="book-banner-text">
+                  <strong>《台灣政治實務入門手冊》</strong>
+                  <small>免費電子書下載 — 一個工程師的十年政治實踐</small>
+                </span>
+                <span class="book-banner-btn">下載 PDF</span>
+              </a>
+            </div>
+
             <div class="hero-actions">
               <a href="https://line.me/ti/g2/zjfXeZ3ubQrzsNatxkigsGBiGM6EDfSNVjgihg" target="_blank" rel="noopener" class="btn-line-action">
                 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" viewBox="0 0 16 16">
@@ -779,6 +791,61 @@ onUnmounted(() => {
   @media (min-width: 768px) {
     font-size: 24px;
   }
+}
+
+.book-banner {
+  margin-bottom: 16px;
+}
+
+.book-banner-link {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  background: linear-gradient(135deg, #0f172a 0%, #1e3a5f 100%);
+  border-radius: 12px;
+  text-decoration: none;
+  color: white;
+  transition: transform 0.2s, box-shadow 0.2s;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+}
+
+.book-banner-link:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
+  color: white;
+}
+
+.book-banner-icon {
+  font-size: 28px;
+  flex-shrink: 0;
+}
+
+.book-banner-text {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.book-banner-text strong {
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.book-banner-text small {
+  font-size: 11px;
+  color: #94a3b8;
+}
+
+.book-banner-btn {
+  flex-shrink: 0;
+  padding: 6px 14px;
+  background: #3b82f6;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
 }
 
 .hero-actions {
