@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>台灣廢墟地圖</title>
+    <meta property="og:title" content="台灣廢墟地圖">
+    <meta property="og:description" content="探索台灣各地廢墟與遺址，記錄被遺忘的空間">
+    <meta property="og:image" content="og_image.png">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="../css/ol-10.2.1.css" type="text/css">
+    <style>
+        html, body {
+            height: 100%;
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+        }
+        .map {
+            position: absolute;
+            top: 0;
+            bottom: 60px;
+            left: 0;
+            right: 0;
+        }
+        .ol-popup {
+            position: absolute;
+            background-color: white;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.2);
+            padding: 15px;
+            border-radius: 10px;
+            border: 1px solid #cccccc;
+            bottom: 12px;
+            left: -50px;
+            min-width: 280px;
+            max-width: 90vw;
+        }
+        .ol-popup:after, .ol-popup:before {
+            top: 100%;
+            border: solid transparent;
+            content: " ";
+            height: 0;
+            width: 0;
+            position: absolute;
+            pointer-events: none;
+        }
+        .ol-popup:after {
+            border-top-color: white;
+            border-width: 10px;
+            left: 48px;
+            margin-left: -10px;
+        }
+        .ol-popup:before {
+            border-top-color: #cccccc;
+            border-width: 11px;
+            left: 48px;
+            margin-left: -11px;
+        }
+        .ol-popup-closer {
+            text-decoration: none;
+            position: absolute;
+            top: -10px;
+            right: -10px;
+            font-size: 18px;
+            width: 30px;
+            height: 30px;
+            line-height: 30px;
+            text-align: center;
+            background-color: white;
+            border-radius: 50%;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.2);
+            z-index: 1;
+        }
+        .ol-popup-closer:after {
+            content: "✖";
+        }
+        .ol-popup-closer:hover {
+            background-color: #f8f9fa;
+        }
+        .navbar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background-color: rgba(248, 249, 250, 0.9);
+        }
+        .readme-popup {
+            display: none;
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background-color: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.3);
+            min-width: 90%;
+            max-height: 70%;
+            overflow-y: auto;
+            z-index: 1000;
+        }
+        .readme-closer {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            cursor: pointer;
+            font-size: 20px;
+        }
+        .category-badge {
+            font-size: 0.75em;
+            padding: 2px 8px;
+            border-radius: 10px;
+            color: white;
+            display: inline-block;
+            margin-bottom: 4px;
+        }
+        .cat-factory { background-color: #d9534f; }
+        .cat-building { background-color: #5bc0de; }
+        .cat-village { background-color: #5cb85c; }
+        .cat-transport { background-color: #f0ad4e; }
+        .cat-facility { background-color: #6f42c1; }
+        .cat-military { background-color: #343a40; }
+        .cat-other { background-color: #6c757d; }
+    </style>
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-FJ1JR851SJ"></script>
+    <script>
+        window.dataLayer = window.dataLayer || [];
+        function gtag() { dataLayer.push(arguments); }
+        gtag('js', new Date());
+        gtag('config', 'G-FJ1JR851SJ');
+    </script>
+</head>
+<body>
+    <div id="map" class="map"></div>
+    <div id="popup" class="ol-popup">
+        <a href="#" id="popup-closer" class="ol-popup-closer"></a>
+        <div id="popup-content"></div>
+    </div>
+    <nav class="navbar navbar-light">
+        <div class="container-fluid">
+            <div class="row w-100">
+                <div class="col-md-8 mb-2 mb-md-0">
+                    <div class="input-group">
+                        <input type="text" id="filter-input" class="form-control" placeholder="輸入名稱或分類過濾...">
+                        <select id="category-filter" class="form-select" style="max-width: 120px;">
+                            <option value="">全部分類</option>
+                            <option value="工廠">工廠</option>
+                            <option value="建築">建築</option>
+                            <option value="聚落">聚落</option>
+                            <option value="交通">交通</option>
+                            <option value="設施">設施</option>
+                            <option value="軍事">軍事</option>
+                            <option value="其他">其他</option>
+                        </select>
+                        <button class="btn btn-outline-secondary" type="button" id="locate-me">
+                            <i class="bi bi-geo-alt"></i> 定位
+                        </button>
+                    </div>
+                </div>
+                <div class="col-md-4 d-flex justify-content-md-end align-items-center">
+                    <small class="text-muted me-2">
+                        <a href="https://tainan.olc.tw" target="_blank" class="text-decoration-none">江明宗</a>
+                    </small>
+                    <button id="readme-icon" class="btn btn-outline-info">
+                        <i class="bi bi-question-circle"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+    <div id="readme-popup" class="readme-popup">
+        <span class="readme-closer" id="readme-closer">&times;</span>
+        <div id="readme-content">
+            <h5>台灣廢墟地圖</h5>
+            <p>這張地圖收集台灣各地的廢墟、遺址與荒廢空間，包含工廠、建築、聚落、交通設施、軍事據點等。</p>
+            <h6>使用說明</h6>
+            <ul>
+                <li>點擊地圖上的標記查看廢墟資訊</li>
+                <li>使用搜尋框輸入名稱過濾</li>
+                <li>使用分類下拉選單篩選類型</li>
+                <li>點擊地圖空白處可提交新的廢墟地點</li>
+                <li>點擊「定位」按鈕可定位到您目前的位置</li>
+            </ul>
+            <h6>注意事項</h6>
+            <ul>
+                <li>探索廢墟時請注意自身安全</li>
+                <li>部分地點為私人產業，請勿擅自進入</li>
+                <li>已列為古蹟的建築請遵守相關法規</li>
+            </ul>
+        </div>
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
+    <script src="../js/ol-10.2.1.js"></script>
+    <script src="../js/routie.min.js"></script>
+    <script src="js/main.js"></script>
+</body>
+</html>
