@@ -19,8 +19,9 @@ python3 scripts/00_parse_pdf.py 第四屆黨員代表選舉公報-臺北市.pdf 
 
 # 3. 開票後在 votes.csv 填入得票數、當選（1/0）
 
-# 4. 合併成 data.json
+# 4. 合併成 data.json，並更新分享預覽圖
 php scripts/01_merge.php
+python3 scripts/02_og_image.py
 ```
 
 跨屆以姓名歸戶，同名同姓的不同人可能被併在一起。
