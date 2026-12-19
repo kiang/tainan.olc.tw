@@ -5,7 +5,7 @@
  * 輸入：
  *   csv/2026/{選舉區}.csv                  第四屆選舉公報整理（取得哪個縣市就放哪個）
  *   photos/2026/{選舉區}/-NNN.jpg          第四屆公報照片（NNN 為號次）
- *   votes.csv                              第四屆開票結果（選填）：選舉區,號次,姓名,得票數,當選(1/0)
+ *   votes.csv                              第四屆開票結果：選舉區,號次,姓名,得票數,當選(1/0),備註,得票來源(看板/初稿)
  *   ../tpp2024/candidates.json             第三屆（2024）
  *   ../tpp2024/2022/candidates.json        第二屆（2022）
  * 輸出：
@@ -49,8 +49,19 @@ function rankList(array $items, array $districtOrder)
             return ($b['votes'] ?? -1) - ($a['votes'] ?? -1);
         });
         $rank = [];
+        // 同票同名次
+        $prevVotes = null;
+        $prevRank = 0;
         foreach ($sorted as $i => $c) {
-            $rank[$c['姓名']] = $c['votes'] === null ? null : $i + 1;
+            if ($c['votes'] === null) {
+                $rank[$c['姓名']] = null;
+                continue;
+            }
+            if ($c['votes'] !== $prevVotes) {
+                $prevRank = $i + 1;
+                $prevVotes = $c['votes'];
+            }
+            $rank[$c['姓名']] = $prevRank;
         }
         foreach ($list as $c) {
             $c['rank'] = $rank[$c['姓名']];
@@ -73,12 +84,15 @@ if (file_exists($basePath . '/votes.csv')) {
     $fh = fopen($basePath . '/votes.csv', 'r');
     fgetcsv($fh);
     while ($row = fgetcsv($fh)) {
-        if (count($row) >= 4 && trim($row[3]) !== '') {
-            $results[normCity($row[0]) . '_' . trim($row[1])] = [
-                'votes' => intval($row[3]),
-                'elected' => isset($row[4]) && trim($row[4]) !== '' ? (bool)intval($row[4]) : null,
-            ];
+        if (count($row) < 5) {
+            continue;
         }
+        $results[normCity($row[0]) . '_' . trim($row[1])] = [
+            'votes' => trim($row[3]) === '' ? null : intval($row[3]),
+            'elected' => trim($row[4]) === '' ? null : (bool)intval($row[4]),
+            'note' => trim($row[5] ?? ''),
+            'draft' => trim($row[6] ?? '') === '初稿',
+        ];
     }
     fclose($fh);
 }
@@ -111,16 +125,45 @@ foreach (glob($basePath . '/csv/2026/*.csv') as $csvFile) {
             '政見' => $c['政見'],
             'votes' => $results[$key]['votes'] ?? null,
             'elected' => $results[$key]['elected'] ?? null,
+            'note' => $results[$key]['note'] ?? '',
+            'votes_draft' => $results[$key]['draft'] ?? false,
             'fb' => '',
         ];
     }
     fclose($fh);
 }
+// 同票橫跨當選線時以抽籤決定，自動加註
+$tieGroups = [];
+foreach ($items as $i => $c) {
+    if ($c['votes'] !== null && $c['elected'] !== null) {
+        $tieGroups[$c['選舉區'] . '_' . $c['votes']][] = $i;
+    }
+}
+foreach ($tieGroups as $idx) {
+    $states = array_unique(array_map(function ($i) use ($items) {
+        return $items[$i]['elected'];
+    }, $idx));
+    if (count($idx) > 1 && count($states) > 1) {
+        foreach ($idx as $i) {
+            $tieNote = '同票 ' . count($idx) . ' 人，抽籤' . ($items[$i]['elected'] ? '決定當選' : '未當選');
+            $items[$i]['note'] = in_array($items[$i]['note'], ['', '同票抽籤'], true) ? $tieNote : $items[$i]['note'] . '；' . $tieNote;
+        }
+    }
+}
 $elections[] = [
     'year' => '2026',
     'term' => '第四屆',
-    'note' => '2026/12/19 網路投票',
+    'note' => '2026/12/19 網路投票；得票依開票直播整理',
     'source' => 'https://drive.google.com/drive/folders/123FBeovXuI9yNYSuvQ_XHAfFQbxnKbTv',
+    'results_source' => 'https://www.youtube.com/live/OWJ_xJeM2aA',
+    // 選舉投票公告各縣市應選名額（僅計票選席次）
+    'seats' => [
+        '基隆市' => 2, '台北市' => 19, '新北市' => 20, '桃園市' => 10, '新竹市' => 3, '新竹縣' => 3,
+        '苗栗縣' => 3, '台中市' => 12, '彰化縣' => 5, '南投縣' => 2, '雲林縣' => 5, '嘉義市' => 1,
+        '嘉義縣' => 2, '台南市' => 7, '高雄市' => 9, '屏東縣' => 2, '宜蘭縣' => 3, '花蓮縣' => 2,
+        '台東縣' => 1, '澎湖縣' => 1, '金門縣' => 1, '連江縣' => 1,
+    ],
+    'no_candidates' => ['嘉義市'],
     'covered' => array_values(array_intersect($districtOrder, array_keys($covered))),
     'candidates' => rankList($items, $districtOrder),
 ];
@@ -178,6 +221,7 @@ foreach ($elections as $e) {
             'rank' => $c['rank'],
             'total' => $c['total'],
             'elected' => $c['elected'],
+            'draft' => $c['votes_draft'] ?? false,
         ];
     }
 }

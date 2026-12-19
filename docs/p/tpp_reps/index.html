@@ -110,7 +110,7 @@
                 <input class="form-check-input" type="checkbox" id="onlyRepeat">
                 <label class="form-check-label" for="onlyRepeat">只看參選兩屆以上</label>
             </div>
-            <small class="text-muted ms-auto"><span id="compareCount"></span>・點選格子可跳到該屆參選人資料；紅框為當選</small>
+            <small class="text-muted ms-auto"><span id="compareCount"></span>・點選格子可跳到該屆參選人資料；紅框為當選；＊為未核實的得票初稿</small>
         </div>
         <div class="table-responsive bg-white rounded shadow-sm compare-wrap">
             <table class="table table-hover mb-0 compare-table">
@@ -154,8 +154,10 @@
                 const votes = list.reduce((s, c) => s + (c.votes || 0), 0);
                 const elected = list.filter((c) => c.elected === true).length;
                 let detail;
-                if (currentDistrict && !e.covered.includes(currentDistrict)) {
-                    detail = y === '2026' ? '尚未取得公報' : '本屆無此選舉區資料';
+                if (currentDistrict && (e.no_candidates || []).includes(currentDistrict)) {
+                    detail = '無人參選';
+                } else if (currentDistrict && !e.covered.includes(currentDistrict)) {
+                    detail = '本屆無此選舉區資料';
                 } else if (votes === 0) {
                     detail = e.note || '尚無開票結果';
                 } else {
@@ -194,9 +196,10 @@
                     const r = p.records[y];
                     if (!r) return '<td class="text-muted">—</td>';
                     const no = r.no ? `${r.no} 號` : '未列號次';
-                    const main = r.votes !== null ? `${r.votes} 票` : (y === '2026' ? '待開票' : '無資料');
+                    const main = r.votes !== null ? `${r.votes} 票${r.draft ? '＊' : ''}` : (y === '2026' ? '得票待補' : '無資料');
                     let sub = r.rank ? `第 ${r.rank}/${r.total} 名` : '';
                     if (r.elected === true) sub += (sub ? '・' : '') + '當選';
+                    if (r.elected === null && y === '2026') sub += (sub ? '・' : '') + '待核實';
                     const moved = districts.length > 1 ? `<small>${esc(r.d)}</small>` : '';
                     return `<td><span class="cell ${r.elected === true ? 'win' : ''}" data-year="${y}" data-district="${esc(r.d)}" data-name="${esc(p.name)}">
                         <small>${no}</small>${moved}<span class="v">${main}</span><small>${sub}</small>
@@ -232,9 +235,15 @@
             const home = c.戶籍地區 ? (/[縣市]/.test(c.戶籍地區.slice(0, 3)) ? c.戶籍地區 : `${c.選舉區}${c.戶籍地區}`) : '';
             const tags = [c.性別, age, home].filter(Boolean).map((t) => `<span class="badge bg-secondary">${esc(t)}</span>`).join(' ');
             const special = c.特殊身分 ? `<span class="badge bg-info text-dark">${esc(c.特殊身分)}</span>` : '';
-            const result = c.votes !== null
-                ? `<span class="badge bg-success">得票數：${c.votes}</span> <span class="badge border text-dark">第 ${c.rank}/${c.total} 名</span>`
-                : '';
+            let result = '';
+            if (c.votes !== null) {
+                result = `<span class="badge bg-success">得票數：${c.votes}${c.votes_draft ? '（初稿）' : ''}</span> <span class="badge border text-dark">第 ${c.rank}/${c.total} 名</span>`;
+            } else if (c.elected !== null && c.elected !== undefined) {
+                result = '<span class="badge border text-dark">得票數待補</span>';
+            }
+            if (c.elected === false) result += ' <span class="badge bg-secondary">未當選</span>';
+            if (c.votes !== null && c.elected === null && year === '2026') result += ' <span class="badge bg-warning text-dark">當選待核實</span>';
+            if (c.note) result += `<div class="small text-danger mt-1"><i class="bi bi-info-circle"></i> ${esc(c.note)}</div>`;
             const chips = historyChips(c.姓名, year);
             const photo = c.照片
                 ? `<img src="${esc(c.照片)}" alt="${esc(c.姓名)}" loading="lazy">`
@@ -273,17 +282,23 @@
             let info = `${e.year} ${e.term}・${esc(scope)}，共 ${list.length} 位參選人`;
             if (e.note) info += `（${esc(e.note)}）`;
             if (e.source) info += `｜<a href="${esc(e.source)}" target="_blank" rel="noopener">來源</a>`;
-            const missing = DATA.districts.filter((d) => !e.covered.includes(d) && inDistrict(d));
-            if (missing.length) info += `<br>${year === '2026' ? '尚未取得公報' : '本屆無資料'}：${missing.map(esc).join('、')}`;
+            const noCand = e.no_candidates || [];
+            const missing = DATA.districts.filter((d) => !e.covered.includes(d) && !noCand.includes(d) && inDistrict(d));
+            const empty = noCand.filter((d) => inDistrict(d));
+            if (empty.length) info += `<br>無人參選：${empty.map(esc).join('、')}`;
+            if (missing.length) info += `<br>本屆無資料：${missing.map(esc).join('、')}`;
+            if (e.results_source) {
+                info += `<br>開票結果依<a href="${esc(e.results_source)}" target="_blank" rel="noopener">官方開票直播</a>整理，非黨部正式公告。同票者以抽籤決定當選。得票標「初稿／＊」者為直播語音整理，尚未逐一對照看板核實；苗栗縣、彰化縣、宜蘭縣當選名單待核實，臺北市得票數待補。`;
+            }
             document.getElementById('yearInfo').innerHTML = info;
 
             const container = document.getElementById('candidates');
             const groups = {};
             list.forEach((c) => { (groups[c.選舉區] = groups[c.選舉區] || []).push(c); });
             container.innerHTML = DATA.districts.filter((d) => groups[d]).map((d) => `
-                ${currentDistrict ? '' : `<h3 class="district-title h5" id="d-${year}-${esc(d)}">${esc(d)} <small class="text-muted">${groups[d].length} 位</small></h3>`}
+                <h3 class="district-title h5" id="d-${year}-${esc(d)}">${esc(d)} <small class="text-muted">${groups[d].length} 位參選${e.seats && e.seats[d] ? `・應選 ${e.seats[d]} 名` : ''}</small></h3>
                 <div class="row row-cols-1 row-cols-lg-2 g-4 mb-4">${groups[d].map((c) => candidateCard(c, year)).join('')}</div>
-            `).join('') || '<div class="alert alert-secondary">這一屆沒有此選舉區的資料。</div>';
+            `).join('') || `<div class="alert alert-secondary">${(e.no_candidates || []).includes(currentDistrict) ? '本屆此選舉區無人參選。' : '這一屆沒有此選舉區的資料。'}</div>`;
 
             container.querySelectorAll('.history-chip').forEach((el) => {
                 el.addEventListener('click', (ev) => {
