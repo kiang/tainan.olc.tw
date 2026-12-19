@@ -288,7 +288,7 @@
             if (empty.length) info += `<br>無人參選：${empty.map(esc).join('、')}`;
             if (missing.length) info += `<br>本屆無資料：${missing.map(esc).join('、')}`;
             if (e.results_source) {
-                info += `<br>開票結果依<a href="${esc(e.results_source)}" target="_blank" rel="noopener">官方開票直播</a>整理，非黨部正式公告。同票者以抽籤決定當選。得票標「初稿／＊」者為直播語音整理，尚未逐一對照看板核實；苗栗縣、彰化縣、宜蘭縣當選名單待核實，臺北市得票數待補。`;
+                info += `<br>開票結果依<a href="${esc(e.results_source)}" target="_blank" rel="noopener">官方開票直播</a>整理，非黨部正式公告。同票者以抽籤決定當選。得票標「初稿／＊」者為直播語音整理，尚未逐一對照看板核實；苗栗縣、彰化縣當選名單待核實，臺北市得票數待補。`;
             }
             document.getElementById('yearInfo').innerHTML = info;
 
