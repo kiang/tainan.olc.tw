@@ -288,7 +288,13 @@
             if (empty.length) info += `<br>無人參選：${empty.map(esc).join('、')}`;
             if (missing.length) info += `<br>本屆無資料：${missing.map(esc).join('、')}`;
             if (e.results_source) {
-                info += `<br>開票結果依<a href="${esc(e.results_source)}" target="_blank" rel="noopener">官方開票直播</a>整理，非黨部正式公告。同票者以抽籤決定當選。得票標「初稿／＊」者為直播語音整理，尚未逐一對照看板核實；苗栗縣、彰化縣當選名單待核實，臺北市得票數待補。`;
+                info += `<br>開票結果依<a href="${esc(e.results_source)}" target="_blank" rel="noopener">官方開票直播</a>整理，非黨部正式公告。同票者以抽籤決定當選。得票標「初稿／＊」者為直播語音整理，尚未逐一對照看板核實。`;
+                const uv = DATA.districts.filter((d) => (e.unverified || {})[d] && inDistrict(d)).map((d) => [d, e.unverified[d]]);
+                if (uv.length) {
+                    info += `<br>當選標記與得票或應選名額不一致，暫列待核實：${uv.map(([d, t]) => `${esc(d)}${t === 'all' ? '（全區）' : '（部分）'}`).join('、')}`;
+                }
+                const vm = (e.votes_missing || []).filter((d) => inDistrict(d));
+                if (vm.length) info += `<br>得票數待補：${vm.map(esc).join('、')}`;
             }
             document.getElementById('yearInfo').innerHTML = info;
 

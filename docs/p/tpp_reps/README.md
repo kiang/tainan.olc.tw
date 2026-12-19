@@ -17,12 +17,24 @@ python3 scripts/00_parse_pdf.py 第四屆黨員代表選舉公報-臺北市.pdf 
 
 # 2. 人工檢查 csv/2026/*.csv（學歷、經歷擠在同一格時可能黏在一起）
 
-# 3. 開票後在 votes.csv 填入得票數、當選（1/0）、備註、得票來源（看板／初稿）
-#    當選欄留空＝待核實；同票跨當選線者會自動加註抽籤結果
+# 3. 開票結果：從試算表匯入（會套用 results_overrides.csv 的人工更正）
+pip install openpyxl
+python3 scripts/import_results.py 台灣民眾黨第四屆黨員代表候選人名冊.xlsx
+#    也可以直接編輯 votes.csv；當選欄留空＝待核實
 
 # 4. 合併成 data.json，並更新分享預覽圖
 php scripts/01_merge.php
 python3 scripts/02_og_image.py
 ```
+
+## 當選一致性檢查
+
+`01_merge.php` 會逐一檢查各選舉區（排除增額當選）：
+
+- 當選人數超過應選名額 → 整區當選改為待核實（例：來源表宜蘭縣應選 3 名卻標 7 人當選）
+- 未當選者得票高於當選者 → 只有得票落在矛盾區間的人改為待核實
+- 同票跨當選線屬於抽籤結果，不算矛盾，並自動加註
+
+人工確認過的更正寫進 `results_overrides.csv`（附理由），重新匯入時不會被蓋掉。
 
 跨屆以姓名歸戶，同名同姓的不同人可能被併在一起。
