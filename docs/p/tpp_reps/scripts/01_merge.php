@@ -132,6 +132,88 @@ foreach (glob($basePath . '/csv/2026/*.csv') as $csvFile) {
     }
     fclose($fh);
 }
+// 選舉投票公告各縣市應選名額（僅計票選席次，不含增額）
+$seats2026 = [
+    '基隆市' => 2, '台北市' => 19, '新北市' => 20, '桃園市' => 10, '新竹市' => 3, '新竹縣' => 3,
+    '苗栗縣' => 3, '台中市' => 12, '彰化縣' => 5, '南投縣' => 2, '雲林縣' => 5, '嘉義市' => 1,
+    '嘉義縣' => 2, '台南市' => 7, '高雄市' => 9, '屏東縣' => 2, '宜蘭縣' => 3, '花蓮縣' => 2,
+    '台東縣' => 1, '澎湖縣' => 1, '金門縣' => 1, '連江縣' => 1,
+];
+
+/*
+ * 當選標記一致性檢查（防止來源表標記錯誤直接上線，例如宜蘭縣應選 3 名卻標 7 人當選）
+ * 每個選舉區排除「增額當選」後：
+ *   1. 當選人數不可超過應選名額
+ *   2. 得票齊全時，當選者的得票不可低於未當選者（同票者由抽籤決定，不算矛盾）
+ * 違反 1 者整區改為待核實（null）；違反 2 者只把得票落在矛盾區間的人改為待核實。
+ */
+$unverified = [];
+$votesMissing = [];
+$byDistrict = [];
+foreach ($items as $i => $c) {
+    $byDistrict[$c['選舉區']][] = $i;
+}
+foreach ($byDistrict as $district => $idx) {
+    $regular = array_values(array_filter($idx, function ($i) use ($items) {
+        return strpos($items[$i]['note'], '增額') === false;
+    }));
+    $hasVotes = array_filter($regular, function ($i) use ($items) {
+        return $items[$i]['votes'] !== null;
+    });
+    if (count($hasVotes) < count($regular)) {
+        $votesMissing[] = $district;
+    }
+    $marked = array_filter($regular, function ($i) use ($items) {
+        return $items[$i]['elected'] !== null;
+    });
+    if (!$marked) {
+        continue;
+    }
+    $elected = array_filter($regular, function ($i) use ($items) {
+        return $items[$i]['elected'] === true;
+    });
+    $seats = $seats2026[$district] ?? 0;
+    $problems = [];
+    if (count($elected) > $seats) {
+        $problems[] = '當選 ' . count($elected) . ' 人超過應選 ' . $seats . ' 名';
+    }
+    if (count($marked) < count($regular)) {
+        $problems[] = '部分參選人缺當選標記';
+    }
+    if ($problems) {
+        // 人數就不對：整區當選標記都不可信
+        fwrite(STDERR, "警告 {$district}：" . implode('；', $problems) . "，整區當選改為待核實\n");
+        $unverified[$district] = 'all';
+        foreach ($regular as $i) {
+            $items[$i]['elected'] = null;
+        }
+        continue;
+    }
+    if (count($hasVotes) === count($regular)) {
+        $minElected = null;
+        $maxLost = null;
+        foreach ($regular as $i) {
+            if ($items[$i]['elected'] === true) {
+                $minElected = $minElected === null ? $items[$i]['votes'] : min($minElected, $items[$i]['votes']);
+            } elseif ($items[$i]['elected'] === false) {
+                $maxLost = $maxLost === null ? $items[$i]['votes'] : max($maxLost, $items[$i]['votes']);
+            }
+        }
+        if ($minElected !== null && $maxLost !== null && $maxLost > $minElected) {
+            // 得票順序矛盾：可能是得票或當選標記有誤，只把矛盾區間內的人改為待核實
+            $names = [];
+            foreach ($regular as $i) {
+                if ($items[$i]['votes'] >= $minElected && $items[$i]['votes'] <= $maxLost) {
+                    $items[$i]['elected'] = null;
+                    $names[] = $items[$i]['姓名'] . $items[$i]['votes'];
+                }
+            }
+            fwrite(STDERR, "警告 {$district}：未當選者得票（{$maxLost}）高於當選者（{$minElected}），待核實：" . implode('、', $names) . "\n");
+            $unverified[$district] = 'partial';
+        }
+    }
+}
+
 // 同票橫跨當選線時以抽籤決定，自動加註
 $tieGroups = [];
 foreach ($items as $i => $c) {
@@ -156,13 +238,9 @@ $elections[] = [
     'note' => '2026/12/19 網路投票；得票依開票直播整理',
     'source' => 'https://drive.google.com/drive/folders/123FBeovXuI9yNYSuvQ_XHAfFQbxnKbTv',
     'results_source' => 'https://www.youtube.com/live/OWJ_xJeM2aA',
-    // 選舉投票公告各縣市應選名額（僅計票選席次）
-    'seats' => [
-        '基隆市' => 2, '台北市' => 19, '新北市' => 20, '桃園市' => 10, '新竹市' => 3, '新竹縣' => 3,
-        '苗栗縣' => 3, '台中市' => 12, '彰化縣' => 5, '南投縣' => 2, '雲林縣' => 5, '嘉義市' => 1,
-        '嘉義縣' => 2, '台南市' => 7, '高雄市' => 9, '屏東縣' => 2, '宜蘭縣' => 3, '花蓮縣' => 2,
-        '台東縣' => 1, '澎湖縣' => 1, '金門縣' => 1, '連江縣' => 1,
-    ],
+    'seats' => $seats2026,
+    'unverified' => $unverified,
+    'votes_missing' => $votesMissing,
     'no_candidates' => ['嘉義市'],
     'covered' => array_values(array_intersect($districtOrder, array_keys($covered))),
     'candidates' => rankList($items, $districtOrder),
