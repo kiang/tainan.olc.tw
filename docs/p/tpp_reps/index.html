@@ -103,6 +103,13 @@
     </header>
 
     <main class="container pb-4">
+        <div class="alert alert-warning d-flex gap-2 align-items-start mt-3 mb-0" role="alert">
+            <i class="bi bi-exclamation-triangle-fill fs-5"></i>
+            <div>
+                <strong>2026 第四屆結果僅供參考。</strong>目前得票與當選名單是依開票直播轉錄整理的初步結果，
+                正式當選名單將於 <strong>12 月 23 日（三）</strong>公告，一切以台灣民眾黨公告為準。
+            </div>
+        </div>
         <h2 class="section-title h4"><i class="bi bi-table"></i> 三屆參選人對照</h2>
         <div class="d-flex flex-wrap gap-2 align-items-center mb-2">
             <input type="search" class="form-control" id="search" placeholder="搜尋姓名" style="max-width: 220px;">
@@ -161,7 +168,7 @@
                 } else if (votes === 0) {
                     detail = e.note || '尚無開票結果';
                 } else {
-                    detail = `總得票 ${votes}` + (elected ? `・當選 ${elected} 人` : '');
+                    detail = `總得票 ${votes}` + (elected ? `・${e.results_source ? '初步' : ''}當選 ${elected} 人` : '');
                 }
                 return `<div class="col-4">
                     <div class="stat-card">
@@ -288,7 +295,7 @@
             if (empty.length) info += `<br>無人參選：${empty.map(esc).join('、')}`;
             if (missing.length) info += `<br>本屆無資料：${missing.map(esc).join('、')}`;
             if (e.results_source) {
-                info += `<br>開票結果依<a href="${esc(e.results_source)}" target="_blank" rel="noopener">官方開票直播</a>整理，非黨部正式公告。同票者以抽籤決定當選。得票標「初稿／＊」者為單次 AI 擷取直播語音，尚未對照看板；「交叉核對」為 Grok 與 YouTube 自動字幕兩次獨立語音辨識一致。另依選舉辦法：原住民、新住民、身心障礙特殊身分不足者於應選名額外增額當選；全國任一性別不低於三分之一，女性依得票高低遞補 3 席（應選 2 席以下選區與新竹市不適用）。`;
+                info += `<br><strong class="text-danger">初步結果，僅供參考：依<a href="${esc(e.results_source)}" target="_blank" rel="noopener">開票直播</a>轉錄整理，正式當選名單於 12 月 23 日（三）公告，以黨部公告為準。</strong>同票者以抽籤決定當選。得票標「初稿／＊」者為單次 AI 擷取直播語音，尚未對照看板；「交叉核對」為 Grok 與 YouTube 自動字幕兩次獨立語音辨識一致。另依選舉辦法：原住民、新住民、身心障礙特殊身分不足者於應選名額外增額當選；全國任一性別不低於三分之一，女性依得票高低遞補 3 席（應選 2 席以下選區與新竹市不適用）。`;
                 const uv = DATA.districts.filter((d) => (e.unverified || {})[d] && inDistrict(d)).map((d) => [d, e.unverified[d]]);
                 if (uv.length) {
                     info += `<br>當選標記與得票或應選名額不一致，暫列待核實：${uv.map(([d, t]) => `${esc(d)}${t === 'all' ? '（全區）' : '（部分）'}`).join('、')}`;
