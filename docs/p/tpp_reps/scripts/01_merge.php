@@ -76,85 +76,6 @@ function rankList(array $items, array $districtOrder)
     return $out;
 }
 
-/**
- * 女性保障名額：應選名額三分之一（四捨五入）；得票前 N 名女性不足時，由得票最高的女性遞補、
- * 得票最低的男性當選人改列未當選。來源表的當選標記與此推算一致時，回傳被替換的參選人，否則回傳 null。
- * （新北市吳建儀、苗栗縣徐筱啡屬此情形；目前資料未見男性保障案例，故只推算女性。）
- */
-function genderQuotaSwap(array $items, array $idx, $seats)
-{
-    usort($idx, function ($a, $b) use ($items) {
-        return $items[$b]['votes'] - $items[$a]['votes'];
-    });
-    $women = array_filter($idx, function ($i) use ($items) {
-        return $items[$i]['性別'] === '女';
-    });
-    $need = min((int)floor($seats / 3 + 0.5), count($women));
-    $win = array_slice($idx, 0, $seats);
-    $in = [];
-    $out = [];
-    while (count(array_filter($win, function ($i) use ($items) {
-        return $items[$i]['性別'] === '女';
-    })) < $need) {
-        $men = array_values(array_filter($win, function ($i) use ($items) {
-            return $items[$i]['性別'] !== '女';
-        }));
-        $drop = end($men);
-        $add = null;
-        foreach ($idx as $i) {
-            if ($items[$i]['性別'] === '女' && !in_array($i, $win, true)) {
-                $add = $i;
-                break;
-            }
-        }
-        if ($drop === false || $add === null) {
-            return null;
-        }
-        $win = array_values(array_diff($win, [$drop]));
-        $win[] = $add;
-        $in[] = $add;
-        $out[] = $drop;
-    }
-    if (!$in) {
-        return null;
-    }
-    // 以（得票、性別）比對，同票者由抽籤決定，不比對個人
-    $sig = function ($list) use ($items) {
-        $r = array_map(function ($i) use ($items) {
-            return $items[$i]['votes'] . $items[$i]['性別'];
-        }, $list);
-        sort($r);
-        return $r;
-    };
-    $marked = array_values(array_filter($idx, function ($i) use ($items) {
-        return $items[$i]['elected'] === true;
-    }));
-    if ($sig($win) !== $sig($marked)) {
-        return null;
-    }
-    // 回傳實際被標記的人（處理同票時的個人差異）
-    $inMarked = array_values(array_filter($marked, function ($i) use ($items, $in) {
-        foreach ($in as $j) {
-            if ($items[$i]['votes'] === $items[$j]['votes'] && $items[$i]['性別'] === $items[$j]['性別']) {
-                return true;
-            }
-        }
-        return false;
-    }));
-    $outMarked = array_values(array_filter($idx, function ($i) use ($items, $out) {
-        if ($items[$i]['elected'] !== false) {
-            return false;
-        }
-        foreach ($out as $j) {
-            if ($items[$i]['votes'] === $items[$j]['votes'] && $items[$i]['性別'] === $items[$j]['性別']) {
-                return true;
-            }
-        }
-        return false;
-    }));
-    return ['in' => $inMarked, 'out' => $outMarked];
-}
-
 $elections = [];
 
 // ---- 2026 第四屆 ----
@@ -226,7 +147,7 @@ $seats2026 = [
  * 每個選舉區排除「增額當選」（不佔應選名額）後：
  *   1. 當選人數不可超過應選名額
  *   2. 得票齊全時，當選者的得票不可低於未當選者（同票者由抽籤決定，不算矛盾）；
- *      備註含「性別保障」者（保障當選、因而改列未當選）佔名額但不依得票排序，不納入此項比較
+ *      備註含「性別」者（依全國任一性別不低於三分之一規定遞補、因而改列未當選）佔名額但不依得票排序，不納入此項比較
  * 違反 1 者整區改為待核實（null）；違反 2 者只把得票落在矛盾區間的人改為待核實。
  */
 $unverified = [];
@@ -272,7 +193,7 @@ foreach ($byDistrict as $district => $idx) {
         continue;
     }
     $ordered = array_values(array_filter($regular, function ($i) use ($items) {
-        return strpos($items[$i]['note'], '性別保障') === false;
+        return strpos($items[$i]['note'], '性別') === false;
     }));
     if (count($hasVotes) === count($regular)) {
         $minElected = null;
@@ -285,21 +206,6 @@ foreach ($byDistrict as $district => $idx) {
             }
         }
         if ($minElected !== null && $maxLost !== null && $maxLost > $minElected) {
-            $swap = genderQuotaSwap($items, $regular, $seats);
-            if ($swap !== null) {
-                // 符合「女性保障三分之一（四捨五入）」推算結果，不算矛盾
-                foreach ($swap['in'] as $i) {
-                    if ($items[$i]['note'] === '') {
-                        $items[$i]['note'] = '依性別保障當選（依規則推算）';
-                    }
-                }
-                foreach ($swap['out'] as $i) {
-                    if ($items[$i]['note'] === '') {
-                        $items[$i]['note'] = '因性別保障名額改列未當選（依規則推算）';
-                    }
-                }
-                continue;
-            }
             // 得票順序矛盾：可能是得票或當選標記有誤，只把矛盾區間內的人改為待核實
             $names = [];
             foreach ($ordered as $i) {
@@ -317,7 +223,7 @@ foreach ($byDistrict as $district => $idx) {
 // 同票橫跨當選線時以抽籤決定，自動加註
 $tieGroups = [];
 foreach ($items as $i => $c) {
-    if ($c['votes'] !== null && $c['elected'] !== null && strpos($c['note'], '性別保障') === false && strpos($c['note'], '增額') === false) {
+    if ($c['votes'] !== null && $c['elected'] !== null && strpos($c['note'], '性別') === false && strpos($c['note'], '增額') === false) {
         $tieGroups[$c['選舉區'] . '_' . $c['votes']][] = $i;
     }
 }
