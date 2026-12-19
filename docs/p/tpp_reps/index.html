@@ -237,7 +237,7 @@
             const special = c.特殊身分 ? `<span class="badge bg-info text-dark">${esc(c.特殊身分)}</span>` : '';
             let result = '';
             if (c.votes !== null) {
-                result = `<span class="badge bg-success">得票數：${c.votes}${c.votes_draft ? '（初稿）' : ''}</span> <span class="badge border text-dark">第 ${c.rank}/${c.total} 名</span>`;
+                result = `<span class="badge bg-success">得票數：${c.votes}${c.votes_draft ? '（初稿）' : (c.votes_src === '交叉核對' ? '（交叉核對）' : '')}</span> <span class="badge border text-dark">第 ${c.rank}/${c.total} 名</span>`;
             } else if (c.elected !== null && c.elected !== undefined) {
                 result = '<span class="badge border text-dark">得票數待補</span>';
             }
@@ -288,7 +288,7 @@
             if (empty.length) info += `<br>無人參選：${empty.map(esc).join('、')}`;
             if (missing.length) info += `<br>本屆無資料：${missing.map(esc).join('、')}`;
             if (e.results_source) {
-                info += `<br>開票結果依<a href="${esc(e.results_source)}" target="_blank" rel="noopener">官方開票直播</a>整理，非黨部正式公告。同票者以抽籤決定當選。得票標「初稿／＊」者為直播語音整理，尚未逐一對照看板核實。`;
+                info += `<br>開票結果依<a href="${esc(e.results_source)}" target="_blank" rel="noopener">官方開票直播</a>整理，非黨部正式公告。同票者以抽籤決定當選。得票標「初稿／＊」者為單次 AI 擷取直播語音，尚未對照看板；「交叉核對」為 Grok 與 Gemini 兩次獨立擷取一致。部分選區依性別保障（女性三分之一）遞補當選。`;
                 const uv = DATA.districts.filter((d) => (e.unverified || {})[d] && inDistrict(d)).map((d) => [d, e.unverified[d]]);
                 if (uv.length) {
                     info += `<br>當選標記與得票或應選名額不一致，暫列待核實：${uv.map(([d, t]) => `${esc(d)}${t === 'all' ? '（全區）' : '（部分）'}`).join('、')}`;
