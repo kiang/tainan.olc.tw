@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>台灣民眾黨黨員代表選舉 2022・2024・2026</title>
+    <meta name="description" content="整理台灣民眾黨全國各選舉區第二、三、四屆黨員代表選舉公報與得票，三屆參選人一次對照。">
+    <meta property="og:title" content="台灣民眾黨黨員代表選舉 2022・2024・2026">
+    <meta property="og:description" content="整理台灣民眾黨全國各選舉區第二、三、四屆黨員代表選舉公報與得票，三屆參選人一次對照。">
+    <meta property="og:image" content="https://tainan.olc.tw/p/tpp_reps/og_image.png">
+    <meta property="og:url" content="https://tainan.olc.tw/p/tpp_reps/">
+    <meta property="og:type" content="website">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+    <style>
+        :root {
+            --tpp: #28c8c8;
+            --tpp-dark: #138f8f;
+            --win: #cc0000;
+        }
+        body { background: #f6f8f8; }
+        .hero {
+            background: linear-gradient(135deg, var(--tpp-dark), var(--tpp));
+            color: #fff;
+            padding: 2rem 0 1.5rem;
+        }
+        .hero h1 { font-weight: 700; font-size: 1.8rem; }
+        .stat-card { background: rgba(255,255,255,.15); border-radius: .75rem; padding: .75rem 1rem; }
+        .stat-card .num { font-size: 1.5rem; font-weight: 700; }
+        .compare-table td.name { position: sticky; left: 0; background: #fff; z-index: 1; }
+        .compare-table thead th:first-child { left: 0; z-index: 3; }
+        @media (max-width: 576px) {
+            .hero h1 { font-size: 1.35rem; }
+            .stat-card { padding: .5rem; }
+            .stat-card .num { font-size: 1.05rem; }
+            .stat-card, .stat-card .small { font-size: .75rem; }
+        }
+        .section-title { border-bottom: 3px solid var(--tpp); padding-bottom: .4rem; margin: 2rem 0 1rem; }
+
+        /* 三屆對照表 */
+        .compare-table th, .compare-table td { vertical-align: middle; text-align: center; white-space: nowrap; }
+        .compare-table td.name { text-align: left; font-weight: 600; }
+        .compare-table .cell { cursor: pointer; border-radius: .4rem; padding: .25rem .4rem; display: inline-block; min-width: 5.5rem; }
+        .compare-table .cell:hover { background: #e7f7f7; }
+        .compare-table .cell .v { font-weight: 700; }
+        .compare-table .cell small { color: #6c757d; display: block; line-height: 1.1; }
+        .compare-table .cell.win { outline: 2px solid var(--win); }
+        .compare-table .cell.win .v { color: var(--win); }
+        .times { font-size: .75rem; }
+        .compare-wrap { max-height: 70vh; overflow-y: auto; }
+        .compare-table thead th { position: sticky; top: 0; z-index: 2; background: #f8f9fa; }
+        .district-title { border-left: 5px solid var(--tpp); padding-left: .6rem; margin: 1.5rem 0 1rem; }
+
+        /* 參選人卡片 */
+        .nav-pills .nav-link { color: var(--tpp-dark); font-weight: 600; }
+        .nav-pills .nav-link.active { background: var(--tpp-dark); }
+        .card { transition: transform .2s; }
+        .card:hover { transform: translateY(-3px); }
+        .card.elected-card { border: 2px solid var(--win); }
+        .card.flash { box-shadow: 0 0 0 .3rem rgba(40,200,200,.6) !important; }
+        .photo-wrap { position: relative; background: #eef; }
+        .photo-wrap img { width: 100%; height: 100%; object-fit: cover; object-position: top; min-height: 220px; max-height: 420px; }
+        .no-photo { height: 100%; min-height: 220px; display: flex; flex-direction: column; align-items: center; justify-content: center; color: #9bb; background: #e9f3f3; }
+        .no-photo i { font-size: 4rem; }
+        .candidate-number {
+            position: absolute; top: 10px; left: 10px; background: var(--tpp-dark); color: #fff;
+            width: 2.2rem; height: 2.2rem; border-radius: 50%; font-weight: 700;
+            display: flex; align-items: center; justify-content: center;
+        }
+        .elected-badge {
+            position: absolute; top: 10px; right: 10px; width: 60px; height: 60px;
+            border: 3px solid var(--win); border-radius: 50%; color: var(--win);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.1rem; font-weight: 700; transform: rotate(-15deg);
+            background: rgba(255,255,255,.9);
+        }
+        .scroll-text { white-space: pre-line; max-height: 160px; overflow-y: auto; font-size: .92rem; }
+        .policy-text { white-space: pre-line; max-height: 240px; overflow-y: auto; font-size: .92rem; }
+        .history-chip { font-size: .8rem; }
+        .history-chip.win { background: #fde8e8 !important; color: var(--win) !important; border: 1px solid var(--win); }
+        footer { font-size: .85rem; }
+    </style>
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-FJ1JR851SJ"></script>
+    <script>
+        window.dataLayer = window.dataLayer || [];
+        function gtag() { dataLayer.push(arguments); }
+        gtag('js', new Date());
+        gtag('config', 'G-FJ1JR851SJ');
+    </script>
+</head>
+<body>
+    <header class="hero">
+        <div class="container">
+            <h1><i class="bi bi-people-fill"></i> 台灣民眾黨黨員代表選舉</h1>
+            <p class="mb-3">第二屆（2022）・第三屆（2024）・第四屆（2026）全國參選人、選舉公報與得票一次對照</p>
+            <div class="d-flex align-items-center gap-2 mb-3">
+                <label for="district" class="fw-bold text-nowrap">選舉區</label>
+                <select id="district" class="form-select" style="max-width: 200px;"></select>
+            </div>
+            <div class="row g-2" id="stats"></div>
+        </div>
+    </header>
+
+    <main class="container pb-4">
+        <h2 class="section-title h4"><i class="bi bi-table"></i> 三屆參選人對照</h2>
+        <div class="d-flex flex-wrap gap-2 align-items-center mb-2">
+            <input type="search" class="form-control" id="search" placeholder="搜尋姓名" style="max-width: 220px;">
+            <div class="form-check ms-1">
+                <input class="form-check-input" type="checkbox" id="onlyRepeat">
+                <label class="form-check-label" for="onlyRepeat">只看參選兩屆以上</label>
+            </div>
+            <small class="text-muted ms-auto"><span id="compareCount"></span>・點選格子可跳到該屆參選人資料；紅框為當選</small>
+        </div>
+        <div class="table-responsive bg-white rounded shadow-sm compare-wrap">
+            <table class="table table-hover mb-0 compare-table">
+                <thead class="table-light">
+                    <tr id="compareHead"></tr>
+                </thead>
+                <tbody id="compareBody"></tbody>
+            </table>
+        </div>
+        <p class="text-muted small mt-2">
+            名次為同屆同選舉區參選人依得票數排序；跨屆以姓名歸戶，同名同姓者可能誤併。2022 年原始資料未記錄當選結果，因此只列得票與名次。
+        </p>
+
+        <h2 class="section-title h4" id="candidatesTitle"><i class="bi bi-person-vcard"></i> 各屆參選人</h2>
+        <ul class="nav nav-pills mb-3" id="yearTabs"></ul>
+        <div id="yearInfo" class="mb-3 small text-muted"></div>
+        <div id="candidates"></div>
+    </main>
+
+    <footer class="container pb-4 text-muted">
+        <hr>
+        <p class="mb-1">資料來源：台灣民眾黨各屆黨員代表選舉公報、<a href="../tpp2024/">2024</a> 與 <a href="../tpp2024/2022/">2022</a> 參選人整理。</p>
+        <p class="mb-0">整理：<a href="https://tainan.olc.tw/">江明宗</a>｜原始碼：<a href="https://github.com/kiang/tainan.olc.tw/tree/master/docs/p/tpp_reps">GitHub</a></p>
+    </footer>
+
+    <script>
+        const YEARS = ['2022', '2024', '2026'];
+        let DATA = null;
+        let currentYear = '2026';
+        let currentDistrict = '';
+
+        const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+        const getElection = (year) => DATA.elections.find((e) => e.year === year);
+        const inDistrict = (d) => !currentDistrict || d === currentDistrict;
+        const cardId = (year, district, name) => `c-${year}-${district}-${name}`;
+
+        function renderStats() {
+            document.getElementById('stats').innerHTML = YEARS.slice().reverse().map((y) => {
+                const e = getElection(y);
+                const list = e.candidates.filter((c) => inDistrict(c.選舉區));
+                const votes = list.reduce((s, c) => s + (c.votes || 0), 0);
+                const elected = list.filter((c) => c.elected === true).length;
+                let detail;
+                if (currentDistrict && !e.covered.includes(currentDistrict)) {
+                    detail = y === '2026' ? '尚未取得公報' : '本屆無此選舉區資料';
+                } else if (votes === 0) {
+                    detail = e.note || '尚無開票結果';
+                } else {
+                    detail = `總得票 ${votes}` + (elected ? `・當選 ${elected} 人` : '');
+                }
+                return `<div class="col-4">
+                    <div class="stat-card">
+                        <div>${e.year} ${e.term}</div>
+                        <div class="num">${list.length} 位參選</div>
+                        <div class="small">${esc(detail)}</div>
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        function renderCompare() {
+            const q = document.getElementById('search').value.trim();
+            const onlyRepeat = document.getElementById('onlyRepeat').checked;
+            document.getElementById('compareHead').innerHTML =
+                '<th class="text-start">姓名</th><th>選舉區</th>' +
+                YEARS.map((y) => `<th>${y}<br><small class="text-muted fw-normal">${getElection(y).term}</small></th>`).join('') +
+                '<th>參選次數</th>';
+
+            const rows = DATA.people.filter((p) => {
+                const recs = Object.values(p.records);
+                if (currentDistrict && !recs.some((r) => r.d === currentDistrict)) return false;
+                if (q && !p.name.includes(q)) return false;
+                if (onlyRepeat && recs.length < 2) return false;
+                return true;
+            });
+
+            const body = document.getElementById('compareBody');
+            body.innerHTML = rows.map((p) => {
+                const districts = [...new Set(YEARS.filter((y) => p.records[y]).map((y) => p.records[y].d))];
+                const cells = YEARS.map((y) => {
+                    const r = p.records[y];
+                    if (!r) return '<td class="text-muted">—</td>';
+                    const no = r.no ? `${r.no} 號` : '未列號次';
+                    const main = r.votes !== null ? `${r.votes} 票` : (y === '2026' ? '待開票' : '無資料');
+                    let sub = r.rank ? `第 ${r.rank}/${r.total} 名` : '';
+                    if (r.elected === true) sub += (sub ? '・' : '') + '當選';
+                    const moved = districts.length > 1 ? `<small>${esc(r.d)}</small>` : '';
+                    return `<td><span class="cell ${r.elected === true ? 'win' : ''}" data-year="${y}" data-district="${esc(r.d)}" data-name="${esc(p.name)}">
+                        <small>${no}</small>${moved}<span class="v">${main}</span><small>${sub}</small>
+                    </span></td>`;
+                }).join('');
+                const times = Object.keys(p.records).length;
+                const badge = times >= 3 ? 'bg-danger' : times === 2 ? 'bg-warning text-dark' : 'bg-secondary';
+                return `<tr><td class="name">${esc(p.name)}</td><td class="text-muted small">${districts.map(esc).join('→')}</td>${cells}<td><span class="badge ${badge} times">${times} 屆</span></td></tr>`;
+            }).join('') || '<tr><td colspan="6" class="text-muted">找不到符合的參選人</td></tr>';
+
+            document.getElementById('compareCount').textContent = `共 ${rows.length} 人`;
+            body.querySelectorAll('.cell').forEach((el) => {
+                el.addEventListener('click', () => showCandidate(el.dataset.year, el.dataset.district, el.dataset.name));
+            });
+        }
+
+        function historyChips(name, year) {
+            const person = DATA.people.find((p) => p.name === name);
+            if (!person) return '';
+            return YEARS.filter((y) => y !== year && person.records[y]).map((y) => {
+                const r = person.records[y];
+                let label = y;
+                if (r.d !== person.records[year].d) label += `・${r.d}`;
+                if (r.votes !== null) label += `・${r.votes} 票`;
+                if (r.rank) label += `・第 ${r.rank} 名`;
+                if (r.elected === true) label += '・當選';
+                return `<a href="#" class="badge rounded-pill text-bg-light history-chip text-decoration-none ${r.elected === true ? 'win' : ''}" data-year="${y}" data-district="${esc(r.d)}" data-name="${esc(name)}">${esc(label)}</a>`;
+            }).join(' ');
+        }
+
+        function candidateCard(c, year) {
+            const age = c.出生年 ? `${parseInt(year, 10) - 1911 - parseInt(c.出生年, 10)}歲` : '';
+            const home = c.戶籍地區 ? (/[縣市]/.test(c.戶籍地區.slice(0, 3)) ? c.戶籍地區 : `${c.選舉區}${c.戶籍地區}`) : '';
+            const tags = [c.性別, age, home].filter(Boolean).map((t) => `<span class="badge bg-secondary">${esc(t)}</span>`).join(' ');
+            const special = c.特殊身分 ? `<span class="badge bg-info text-dark">${esc(c.特殊身分)}</span>` : '';
+            const result = c.votes !== null
+                ? `<span class="badge bg-success">得票數：${c.votes}</span> <span class="badge border text-dark">第 ${c.rank}/${c.total} 名</span>`
+                : '';
+            const chips = historyChips(c.姓名, year);
+            const photo = c.照片
+                ? `<img src="${esc(c.照片)}" alt="${esc(c.姓名)}" loading="lazy">`
+                : '<div class="no-photo"><i class="bi bi-person-fill"></i><small>公報未附照片</small></div>';
+            return `<div class="col">
+                <div class="card h-100 shadow-sm ${c.elected === true ? 'elected-card' : ''}" id="${esc(cardId(year, c.選舉區, c.姓名))}">
+                    <div class="row g-0 h-100">
+                        <div class="col-sm-4 photo-wrap">
+                            ${c.號次 ? `<span class="candidate-number">${esc(c.號次)}</span>` : ''}
+                            ${c.elected === true ? '<span class="elected-badge">當選</span>' : ''}
+                            ${photo}
+                        </div>
+                        <div class="col-sm-8">
+                            <div class="card-body">
+                                <h5 class="card-title mb-2">${esc(c.姓名)} ${special}</h5>
+                                <div class="mb-2">${tags}</div>
+                                ${result ? `<div class="mb-2">${result}</div>` : ''}
+                                ${chips ? `<div class="mb-2"><small class="text-muted me-1">其他屆：</small>${chips}</div>` : ''}
+                                <div class="mb-2"><strong>學歷</strong><div class="scroll-text">${esc(c.學歷 || '無')}</div></div>
+                                <div class="mb-2"><strong>經歷</strong><div class="scroll-text">${esc(c.經歷 || '無')}</div></div>
+                                <div><strong>政見</strong><div class="policy-text">${esc(c.政見 || '無')}</div></div>
+                                ${c.fb ? `<a href="${esc(c.fb)}" target="_blank" rel="noopener" class="btn btn-outline-primary btn-sm mt-2"><i class="bi bi-facebook"></i> Facebook</a>` : ''}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>`;
+        }
+
+        function renderYear(year) {
+            currentYear = year;
+            document.querySelectorAll('#yearTabs .nav-link').forEach((a) => a.classList.toggle('active', a.dataset.year === year));
+            const e = getElection(year);
+            const list = e.candidates.filter((c) => inDistrict(c.選舉區));
+            const scope = currentDistrict || `全國 ${e.covered.length} 個選舉區`;
+            let info = `${e.year} ${e.term}・${esc(scope)}，共 ${list.length} 位參選人`;
+            if (e.note) info += `（${esc(e.note)}）`;
+            if (e.source) info += `｜<a href="${esc(e.source)}" target="_blank" rel="noopener">來源</a>`;
+            const missing = DATA.districts.filter((d) => !e.covered.includes(d) && inDistrict(d));
+            if (missing.length) info += `<br>${year === '2026' ? '尚未取得公報' : '本屆無資料'}：${missing.map(esc).join('、')}`;
+            document.getElementById('yearInfo').innerHTML = info;
+
+            const container = document.getElementById('candidates');
+            const groups = {};
+            list.forEach((c) => { (groups[c.選舉區] = groups[c.選舉區] || []).push(c); });
+            container.innerHTML = DATA.districts.filter((d) => groups[d]).map((d) => `
+                ${currentDistrict ? '' : `<h3 class="district-title h5" id="d-${year}-${esc(d)}">${esc(d)} <small class="text-muted">${groups[d].length} 位</small></h3>`}
+                <div class="row row-cols-1 row-cols-lg-2 g-4 mb-4">${groups[d].map((c) => candidateCard(c, year)).join('')}</div>
+            `).join('') || '<div class="alert alert-secondary">這一屆沒有此選舉區的資料。</div>';
+
+            container.querySelectorAll('.history-chip').forEach((el) => {
+                el.addEventListener('click', (ev) => {
+                    ev.preventDefault();
+                    showCandidate(el.dataset.year, el.dataset.district, el.dataset.name);
+                });
+            });
+            updateHash();
+        }
+
+        function setDistrict(d) {
+            currentDistrict = d;
+            document.getElementById('district').value = d;
+            renderStats();
+            renderCompare();
+            renderYear(currentYear);
+        }
+
+        function showCandidate(year, district, name) {
+            if (currentDistrict && currentDistrict !== district) {
+                currentDistrict = district;
+                document.getElementById('district').value = district;
+                renderStats();
+                renderCompare();
+            }
+            renderYear(year);
+            const card = document.getElementById(cardId(year, district, name));
+            if (card) {
+                card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                card.classList.add('flash');
+                setTimeout(() => card.classList.remove('flash'), 1500);
+            }
+        }
+
+        function updateHash() {
+            history.replaceState(null, '', `#${currentYear}${currentDistrict ? '/' + currentDistrict : ''}`);
+        }
+
+        fetch('data.json')
+            .then((r) => r.json())
+            .then((data) => {
+                DATA = data;
+                const sel = document.getElementById('district');
+                sel.innerHTML = '<option value="">全國</option>' + DATA.districts.map((d) => `<option value="${esc(d)}">${esc(d)}</option>`).join('');
+                sel.addEventListener('change', () => setDistrict(sel.value));
+
+                document.getElementById('yearTabs').innerHTML = YEARS.slice().reverse().map((y) =>
+                    `<li class="nav-item"><a class="nav-link" href="#${y}" data-year="${y}">${y} ${getElection(y).term}</a></li>`
+                ).join('');
+                document.querySelectorAll('#yearTabs .nav-link').forEach((a) => {
+                    a.addEventListener('click', (ev) => { ev.preventDefault(); renderYear(a.dataset.year); });
+                });
+                document.getElementById('search').addEventListener('input', renderCompare);
+                document.getElementById('onlyRepeat').addEventListener('change', renderCompare);
+
+                const [hy, hd] = decodeURIComponent(location.hash.replace('#', '')).split('/');
+                if (YEARS.includes(hy)) currentYear = hy;
+                setDistrict(DATA.districts.includes(hd) ? hd : '');
+            })
+            .catch((err) => {
+                console.error(err);
+                document.getElementById('candidates').innerHTML = '<div class="alert alert-danger">資料載入失敗</div>';
+            });
+    </script>
+</body>
+</html>
