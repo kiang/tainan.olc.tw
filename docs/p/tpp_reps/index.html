@@ -183,9 +183,10 @@
         function renderCompare() {
             const q = document.getElementById('search').value.trim();
             const onlyRepeat = document.getElementById('onlyRepeat').checked;
+            const YEARS_DESC = YEARS.slice().reverse();
             document.getElementById('compareHead').innerHTML =
                 '<th class="text-start">姓名</th><th>選舉區</th>' +
-                YEARS.map((y) => `<th>${y}<br><small class="text-muted fw-normal">${getElection(y).term}</small></th>`).join('') +
+                YEARS_DESC.map((y) => `<th>${y}<br><small class="text-muted fw-normal">${getElection(y).term}</small></th>`).join('') +
                 '<th>參選次數</th>';
 
             const rows = DATA.people.filter((p) => {
@@ -199,7 +200,7 @@
             const body = document.getElementById('compareBody');
             body.innerHTML = rows.map((p) => {
                 const districts = [...new Set(YEARS.filter((y) => p.records[y]).map((y) => p.records[y].d))];
-                const cells = YEARS.map((y) => {
+                const cells = YEARS_DESC.map((y) => {
                     const r = p.records[y];
                     if (!r) return '<td class="text-muted">—</td>';
                     const no = r.no ? `${r.no} 號` : '未列號次';
@@ -225,7 +226,7 @@
 
         function historyChips(name, year) {
             const person = DATA.people.find((p) => p.name === name);
-            if (!person) return '';
+            if (!person || !person.records[year]) return '';
             return YEARS.filter((y) => y !== year && person.records[y]).map((y) => {
                 const r = person.records[y];
                 let label = y;
