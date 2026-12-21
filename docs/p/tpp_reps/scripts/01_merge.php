@@ -254,10 +254,11 @@ $elections[] = [
     'candidates' => rankList($items, $districtOrder),
 ];
 
-// ---- 2024 第三屆、2022 第二屆 ----
+// ---- 2024 第三屆、2022 第二屆、2020 第一屆 ----
 $past = [
     ['2024', '第三屆', $basePath . '/../tpp2024/candidates.json', '../tpp2024/'],
     ['2022', '第二屆', $basePath . '/../tpp2024/2022/candidates.json', '../tpp2024/2022/'],
+    ['2020', '第一屆', $basePath . '/../tpp2024/2020/candidates.json', '../tpp2024/2020/'],
 ];
 foreach ($past as list($year, $term, $file, $source)) {
     $items = [];
@@ -279,8 +280,8 @@ foreach ($past as list($year, $term, $file, $source)) {
             '經歷' => clean($c['經歷']),
             '政見' => clean($c['政見']),
             'votes' => ($c['votes'] === '' || $c['votes'] === null) ? null : intval($c['votes']),
-            // 2022 原始資料沒有當選紀錄
-            'elected' => $year === '2022' ? null : (bool)$c['elected'],
+            // 2022、2020 原始資料沒有當選紀錄
+            'elected' => in_array($year, ['2022', '2020'], true) ? null : (bool)$c['elected'],
             'fb' => $c['fb'] ?? '',
         ];
     }
@@ -294,6 +295,36 @@ foreach ($past as list($year, $term, $file, $source)) {
     ];
 }
 
+// ---- 2020 第一屆：從 elected.csv 補上當選標記 ----
+if (file_exists($basePath . '/csv/2020/elected.csv')) {
+    $elected2020 = [];
+    $fh = fopen($basePath . '/csv/2020/elected.csv', 'r');
+    fgetcsv($fh);
+    while ($row = fgetcsv($fh)) {
+        if (count($row) < 3) continue;
+        $district = normCity($row[0]);
+        $name = trim($row[1]);
+        $type = trim($row[2]);
+        if ($type === '當選') {
+            $elected2020[$district . '_' . $name] = true;
+        }
+    }
+    fclose($fh);
+    foreach ($elections as &$e) {
+        if ($e['year'] !== '2020') continue;
+        foreach ($e['candidates'] as &$c) {
+            $key = $c['選舉區'] . '_' . $c['姓名'];
+            if (isset($elected2020[$key])) {
+                $c['elected'] = true;
+            } else {
+                $c['elected'] = false;
+            }
+        }
+        unset($c);
+    }
+    unset($e);
+}
+
 // ---- 跨屆對照（以姓名歸戶）----
 $people = [];
 foreach ($elections as $e) {
@@ -304,8 +335,8 @@ foreach ($elections as $e) {
             'd' => $c['選舉區'],
             'no' => $c['號次'],
             'votes' => $c['votes'],
-            'rank' => $c['rank'],
-            'total' => $c['total'],
+            'rank' => $c['rank'] ?? null,
+            'total' => $c['total'] ?? null,
             'elected' => $c['elected'],
             'draft' => $c['votes_draft'] ?? false,
         ];
@@ -314,7 +345,7 @@ foreach ($elections as $e) {
 $people = array_values($people);
 foreach ($people as &$p) {
     // 主要選舉區：最近一屆
-    foreach (['2026', '2024', '2022'] as $y) {
+    foreach (['2026', '2024', '2022', '2020'] as $y) {
         if (isset($p['records'][$y])) {
             $p['d'] = $p['records'][$y]['d'];
             break;
@@ -331,7 +362,7 @@ usort($people, function ($a, $b) use ($districtOrder) {
     if ($cnt !== 0) {
         return $cnt;
     }
-    foreach (['2026', '2024', '2022'] as $y) {
+    foreach (['2026', '2024', '2022', '2020'] as $y) {
         $ra = $a['records'][$y] ?? null;
         $rb = $b['records'][$y] ?? null;
         if (($ra === null) !== ($rb === null)) {

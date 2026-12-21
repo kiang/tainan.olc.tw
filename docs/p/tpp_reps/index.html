@@ -3,10 +3,10 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>台灣民眾黨黨員代表選舉 2022・2024・2026</title>
-    <meta name="description" content="整理台灣民眾黨全國各選舉區第二、三、四屆黨員代表選舉公報與得票，三屆參選人一次對照。">
-    <meta property="og:title" content="台灣民眾黨黨員代表選舉 2022・2024・2026">
-    <meta property="og:description" content="整理台灣民眾黨全國各選舉區第二、三、四屆黨員代表選舉公報與得票，三屆參選人一次對照。">
+    <title>台灣民眾黨黨員代表選舉 2020・2022・2024・2026</title>
+    <meta name="description" content="整理台灣民眾黨全國各選舉區第一至四屆黨員代表選舉公報與得票，四屆參選人一次對照。">
+    <meta property="og:title" content="台灣民眾黨黨員代表選舉 2020・2022・2024・2026">
+    <meta property="og:description" content="整理台灣民眾黨全國各選舉區第一至四屆黨員代表選舉公報與得票，四屆參選人一次對照。">
     <meta property="og:image" content="https://tainan.olc.tw/p/tpp_reps/og_image.png">
     <meta property="og:url" content="https://tainan.olc.tw/p/tpp_reps/">
     <meta property="og:type" content="website">
@@ -93,7 +93,7 @@
     <header class="hero">
         <div class="container">
             <h1><i class="bi bi-people-fill"></i> 台灣民眾黨黨員代表選舉</h1>
-            <p class="mb-3">第二屆（2022）・第三屆（2024）・第四屆（2026）全國參選人、選舉公報與得票一次對照</p>
+            <p class="mb-3">第一屆（2020）・第二屆（2022）・第三屆（2024）・第四屆（2026）全國參選人、選舉公報與得票一次對照</p>
             <div class="d-flex align-items-center gap-2 mb-3">
                 <label for="district" class="fw-bold text-nowrap">選舉區</label>
                 <select id="district" class="form-select" style="max-width: 200px;"></select>
@@ -110,7 +110,7 @@
                 正式當選名單將於 <strong>12 月 23 日（三）</strong>公告，一切以台灣民眾黨公告為準。
             </div>
         </div>
-        <h2 class="section-title h4"><i class="bi bi-table"></i> 三屆參選人對照</h2>
+        <h2 class="section-title h4"><i class="bi bi-table"></i> 四屆參選人對照</h2>
         <div class="d-flex flex-wrap gap-2 align-items-center mb-2">
             <input type="search" class="form-control" id="search" placeholder="搜尋姓名" style="max-width: 220px;">
             <div class="form-check ms-1">
@@ -128,7 +128,7 @@
             </table>
         </div>
         <p class="text-muted small mt-2">
-            名次為同屆同選舉區參選人依得票數排序；跨屆以姓名歸戶，同名同姓者可能誤併。2022 年原始資料未記錄當選結果，因此只列得票與名次。
+            名次為同屆同選舉區參選人依得票數排序；跨屆以姓名歸戶，同名同姓者可能誤併。2020 第一屆當選結果依黨部公告標記；2022 年原始資料未記錄當選結果，因此只列得票與名次。
         </p>
 
         <h2 class="section-title h4" id="candidatesTitle"><i class="bi bi-person-vcard"></i> 各屆參選人</h2>
@@ -139,12 +139,12 @@
 
     <footer class="container pb-4 text-muted">
         <hr>
-        <p class="mb-1">資料來源：台灣民眾黨各屆黨員代表選舉公報、<a href="../tpp2024/">2024</a> 與 <a href="../tpp2024/2022/">2022</a> 參選人整理。</p>
+        <p class="mb-1">資料來源：台灣民眾黨各屆黨員代表選舉公報、<a href="../tpp2024/">2024</a>、<a href="../tpp2024/2022/">2022</a> 與 <a href="../tpp2024/2020/">2020</a> 參選人整理。</p>
         <p class="mb-0">整理：<a href="https://tainan.olc.tw/">江明宗</a>｜原始碼：<a href="https://github.com/kiang/tainan.olc.tw/tree/master/docs/p/tpp_reps">GitHub</a></p>
     </footer>
 
     <script>
-        const YEARS = ['2022', '2024', '2026'];
+        const YEARS = ['2020', '2022', '2024', '2026'];
         let DATA = null;
         let currentYear = '2026';
         let currentDistrict = '';
@@ -170,7 +170,7 @@
                 } else {
                     detail = `總得票 ${votes}` + (elected ? `・${e.results_source ? '初步' : ''}當選 ${elected} 人` : '');
                 }
-                return `<div class="col-4">
+                return `<div class="col-6 col-md-3">
                     <div class="stat-card">
                         <div>${e.year} ${e.term}</div>
                         <div class="num">${list.length} 位參選</div>
@@ -214,9 +214,9 @@
                     </span></td>`;
                 }).join('');
                 const times = Object.keys(p.records).length;
-                const badge = times >= 3 ? 'bg-danger' : times === 2 ? 'bg-warning text-dark' : 'bg-secondary';
+                const badge = times >= 4 ? 'bg-danger' : times >= 3 ? 'bg-warning text-dark' : times === 2 ? 'bg-info text-dark' : 'bg-secondary';
                 return `<tr><td class="name">${esc(p.name)}</td><td class="text-muted small">${districts.map(esc).join('→')}</td>${cells}<td><span class="badge ${badge} times">${times} 屆</span></td></tr>`;
-            }).join('') || '<tr><td colspan="6" class="text-muted">找不到符合的參選人</td></tr>';
+            }).join('') || '<tr><td colspan="7" class="text-muted">找不到符合的參選人</td></tr>';
 
             document.getElementById('compareCount').textContent = `共 ${rows.length} 人`;
             body.querySelectorAll('.cell').forEach((el) => {
