@@ -6,7 +6,7 @@
 
 - 2026 第四屆：[第三屆黨主席暨第四屆黨員代表各縣市候選人《選舉公報》](https://drive.google.com/drive/folders/123FBeovXuI9yNYSuvQ_XHAfFQbxnKbTv)
 - 2024 第三屆：`../tpp2024/candidates.json`（照片直接引用 `../tpp2024/photos/`）
-- 2022 第二屆：`../tpp2024/2022/candidates.json`（原始資料無照片、無當選紀錄）
+- 2022 第二屆：`../tpp2024/2022/candidates.json`（原始資料無照片；當選依[開票直播](https://www.youtube.com/watch?v=W7cp0RAA7TY)看板整理，含身心障礙增額 1 席與單一性別三分之一遞補 4 席）
 
 ## 更新流程
 

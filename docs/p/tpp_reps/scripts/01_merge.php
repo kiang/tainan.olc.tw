@@ -280,8 +280,9 @@ foreach ($past as list($year, $term, $file, $source)) {
             '經歷' => clean($c['經歷']),
             '政見' => clean($c['政見']),
             'votes' => ($c['votes'] === '' || $c['votes'] === null) ? null : intval($c['votes']),
-            // 2022、2020 原始資料沒有當選紀錄
-            'elected' => in_array($year, ['2022', '2020'], true) ? null : (bool)$c['elected'],
+            // 2020 原始資料沒有當選紀錄（由 csv/2020/elected.csv 補上）
+            // 2022 當選依開票直播看板整理 https://www.youtube.com/watch?v=W7cp0RAA7TY
+            'elected' => $year === '2020' ? null : (bool)$c['elected'],
             'fb' => $c['fb'] ?? '',
         ];
     }
