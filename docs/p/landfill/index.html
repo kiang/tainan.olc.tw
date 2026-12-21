@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>台灣掩埋場分布地圖</title>
+    <meta property="og:title" content="台灣掩埋場分布地圖">
+    <meta property="og:description" content="全台公有掩埋場分布位置、設計容量與剩餘容量">
+    <meta property="og:image" content="og_image.png">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css" />
+    <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+    <style>
+        html, body {
+            height: 100%;
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+        }
+        #map {
+            position: absolute;
+            top: 0;
+            bottom: 50px;
+            left: 0;
+            right: 0;
+        }
+        .navbar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 50px;
+            background-color: rgba(248, 249, 250, 0.95);
+            z-index: 1000;
+        }
+        .capacity-bar {
+            height: 8px;
+            border-radius: 4px;
+            background: #e9ecef;
+            overflow: hidden;
+            margin-top: 4px;
+        }
+        .capacity-bar-fill {
+            height: 100%;
+            border-radius: 4px;
+        }
+        .leaflet-popup-content {
+            min-width: 200px;
+            max-width: 300px;
+        }
+        .popup-title {
+            font-weight: bold;
+            font-size: 14px;
+            margin-bottom: 6px;
+        }
+        .popup-info {
+            font-size: 13px;
+            line-height: 1.6;
+        }
+        .legend {
+            background: white;
+            padding: 8px 12px;
+            border-radius: 6px;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.3);
+            font-size: 12px;
+            line-height: 1.8;
+        }
+        .legend-circle {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            margin-right: 6px;
+            vertical-align: middle;
+        }
+    </style>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-FJ1JR851SJ"></script>
+    <script>
+        window.dataLayer = window.dataLayer || [];
+        function gtag() { dataLayer.push(arguments); }
+        gtag('js', new Date());
+        gtag('config', 'G-FJ1JR851SJ');
+    </script>
+</head>
+<body>
+    <div id="map"></div>
+    <nav class="navbar navbar-light">
+        <div class="container-fluid d-flex align-items-center justify-content-between px-3" style="height:50px;">
+            <div class="d-flex align-items-center gap-2">
+                <select id="county-filter" class="form-select form-select-sm" style="width:auto;">
+                    <option value="">全部縣市</option>
+                </select>
+                <small class="text-muted d-none d-sm-inline" id="count-info"></small>
+            </div>
+            <div class="d-flex align-items-center gap-2">
+                <small class="text-muted">
+                    資料來源: <a href="https://landfill.moenv.gov.tw/Landfill_map.aspx" target="_blank" rel="noopener">環境部</a> |
+                    <a href="https://tainan.olc.tw" target="_blank">江明宗</a>
+                </small>
+            </div>
+        </div>
+    </nav>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
+    <script src="js/main.js"></script>
+</body>
+</html>
