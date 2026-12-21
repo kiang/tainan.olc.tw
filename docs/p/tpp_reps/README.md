@@ -1,4 +1,4 @@
-# 台灣民眾黨黨員代表選舉 2022・2024・2026 三屆對照
+# 台灣民眾黨黨員代表選舉 2020・2022・2024・2026 四屆對照
 
 網址：https://tainan.olc.tw/p/tpp_reps/
 
@@ -7,6 +7,7 @@
 - 2026 第四屆：[第三屆黨主席暨第四屆黨員代表各縣市候選人《選舉公報》](https://drive.google.com/drive/folders/123FBeovXuI9yNYSuvQ_XHAfFQbxnKbTv)
 - 2024 第三屆：`../tpp2024/candidates.json`（照片直接引用 `../tpp2024/photos/`）
 - 2022 第二屆：`../tpp2024/2022/candidates.json`（原始資料無照片；當選依[開票直播](https://www.youtube.com/watch?v=W7cp0RAA7TY)看板整理，含身心障礙增額 1 席與單一性別三分之一遞補 4 席）
+- 2020 第一屆：`../tpp2024/2020/candidates.json`（原始資料無照片；當選結果依黨部公告標記，見 `csv/2020/elected.csv`）
 
 ## 更新流程
 
@@ -39,4 +40,4 @@ python3 scripts/02_og_image.py
 
 人工確認過的更正寫進 `results_overrides.csv`（附理由），重新匯入時不會被蓋掉。
 
-跨屆以姓名歸戶，同名同姓的不同人可能被併在一起。
+跨屆以姓名歸戶，同名同姓的不同人可能被併在一起。已知跨屆姓名格式不同者（如原住民姓名空格差異）以 `$nameAliases` 對照表統一。
