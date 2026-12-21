@@ -35,6 +35,16 @@ function noOf($no)
     return $no === '' ? 999 : intval($no);
 }
 
+// 同一人在不同屆使用不同姓名：統一為正規名稱以利歸戶
+$nameAliases = [
+    '革隆文格達德班莊' => '革隆文 格達德班 莊 KelunㆍKatadrepan',
+];
+function normName($name)
+{
+    global $nameAliases;
+    return $nameAliases[$name] ?? $name;
+}
+
 /** 同選舉區依得票排名次，再依選舉區、號次排序 */
 function rankList(array $items, array $districtOrder)
 {
@@ -115,7 +125,7 @@ foreach (glob($basePath . '/csv/2026/*.csv') as $csvFile) {
         $items[] = [
             '選舉區' => $district,
             '號次' => $no,
-            '姓名' => $c['姓名'],
+            '姓名' => normName($c['姓名']),
             '照片' => file_exists($basePath . '/' . $photo) ? $photo : '',
             '出生年' => $c['出生年'],
             '性別' => $c['性別'],
@@ -270,7 +280,7 @@ foreach ($past as list($year, $term, $file, $source)) {
         $items[] = [
             '選舉區' => $district,
             '號次' => $c['號次'],
-            '姓名' => $c['姓名'],
+            '姓名' => normName($c['姓名']),
             '照片' => ($year === '2024' && $c['照片'] !== '') ? '../tpp2024/photos/' . $c['照片'] : '',
             '出生年' => $c['出生年'],
             '性別' => $c['性別'],
@@ -330,7 +340,7 @@ if (file_exists($basePath . '/csv/2020/elected.csv')) {
 $people = [];
 foreach ($elections as $e) {
     foreach ($e['candidates'] as $c) {
-        $name = $c['姓名'];
+        $name = normName($c['姓名']);
         $people[$name]['name'] = $name;
         $people[$name]['records'][$e['year']] = [
             'd' => $c['選舉區'],
