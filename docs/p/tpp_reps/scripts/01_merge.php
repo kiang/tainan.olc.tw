@@ -38,6 +38,15 @@ function noOf($no)
 // 同一人在不同屆使用不同姓名：統一為正規名稱以利歸戶
 $nameAliases = [
     '革隆文格達德班莊' => '革隆文 格達德班 莊 KelunㆍKatadrepan',
+    // 2026 選舉公報用字與黨部公告不同，以公告為準
+    '楊曄' => '楊暐',
+    '羅怡媃' => '羅怡嫥',
+    '王竟倫' => '王竞倫',
+    '洪琞桀' => '洪墨桀',
+    '歐庭欐' => '歐庭櫂',
+    '阮椲婷' => '阮梓婷',
+    '謝穎諄' => '謝穎譚',
+    '鄭煖錡' => '鄭煐錡',
 ];
 function normName($name)
 {
@@ -168,7 +177,14 @@ foreach ($items as $i => $c) {
 }
 foreach ($byDistrict as $district => $idx) {
     $regular = array_values(array_filter($idx, function ($i) use ($items) {
-        return strpos($items[$i]['note'], '增額') === false;
+        $note = $items[$i]['note'];
+        // 增額當選不佔應選名額
+        if (strpos($note, '增額') !== false) return false;
+        // 跨縣市遞補缺額當選者列在原選舉區，不佔原區名額
+        if (preg_match('/遞補.+缺額當選/', $note)) return false;
+        // 因公務人員身分未就任，不佔名額
+        if (strpos($note, '未就任') !== false) return false;
+        return true;
     }));
     $hasVotes = array_filter($regular, function ($i) use ($items) {
         return $items[$i]['votes'] !== null;
@@ -203,7 +219,8 @@ foreach ($byDistrict as $district => $idx) {
         continue;
     }
     $ordered = array_values(array_filter($regular, function ($i) use ($items) {
-        return strpos($items[$i]['note'], '性別') === false;
+        $note = $items[$i]['note'];
+        return strpos($note, '性別') === false && strpos($note, '未就任') === false;
     }));
     if (count($hasVotes) === count($regular)) {
         $minElected = null;
@@ -253,9 +270,8 @@ foreach ($tieGroups as $idx) {
 $elections[] = [
     'year' => '2026',
     'term' => '第四屆',
-    'note' => '2026/12/19 網路投票；得票依開票直播整理',
+    'note' => '2026/12/19 網路投票；當選名單依 12/23 黨部公告',
     'source' => 'https://drive.google.com/drive/folders/123FBeovXuI9yNYSuvQ_XHAfFQbxnKbTv',
-    'results_source' => 'https://www.youtube.com/live/OWJ_xJeM2aA',
     'seats' => $seats2026,
     'unverified' => $unverified,
     'votes_missing' => $votesMissing,
