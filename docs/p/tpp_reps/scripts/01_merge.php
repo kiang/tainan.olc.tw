@@ -258,19 +258,6 @@ foreach ($tieGroups as $idx) {
         }
     }
 }
-// 跨縣市遞補缺額當選者：在目標選舉區也顯示
-foreach ($items as $c) {
-    if (preg_match('/遞補([\x{4e00}-\x{9fff}]{1,3}[縣市])缺額當選/u', $c['note'], $m)) {
-        $target = $m[1];
-        $dup = $c;
-        $dup['選舉區'] = $target;
-        $dup['號次'] = '';
-        $dup['note'] = '由' . $c['選舉區'] . '遞補缺額當選';
-        $items[] = $dup;
-        $covered[$target] = true;
-    }
-}
-
 $elections[] = [
     'year' => '2026',
     'term' => '第四屆',
@@ -279,7 +266,7 @@ $elections[] = [
     'seats' => $seats2026,
     'unverified' => $unverified,
     'votes_missing' => $votesMissing,
-    'no_candidates' => [],
+    'no_candidates' => ['嘉義市'],
     'covered' => array_values(array_intersect($districtOrder, array_keys($covered))),
     'candidates' => rankList($items, $districtOrder),
 ];
